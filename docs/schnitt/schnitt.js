@@ -1,6 +1,6 @@
 // Schnittraum: Aufnahme lesen, Stimme verstehen, beste Stellen wählen, Video bauen
 import { Input, Output, BlobSource, BufferTarget, Mp4OutputFormat, ALL_FORMATS, VideoSampleSink, CanvasSink, AudioBufferSink, CanvasSource, AudioBufferSource, getFirstEncodableVideoCodec, getFirstEncodableAudioCodec } from '../vendor/mediabunny.min.js';
-import { clamp, sprechstellen, pakete, packen, auspacken, putzen, saetze, kandidaten, auswahl, reihenfolge, stuecke, happen, umtexten, menues, killText, killWert } from './auswahl.js?v=97a80028';
+import { clamp, sprechstellen, pakete, packen, auspacken, putzen, saetze, kandidaten, auswahl, reihenfolge, stuecke, happen, umtexten, menues, killText, killWert } from './auswahl.js?v=1f77dd4c';
 const $ = id => document.getElementById(id), uhr = s => (s / 60 | 0) + ':' + String(Math.floor(s % 60)).padStart(2, '0'), radio = n => document.querySelector(`input[name=${n}]:checked`)?.value, ruhe = () => new Promise(r => setTimeout(r, 0));
 const merk = { get(k, d) { try { return localStorage.getItem('schnitt.' + k) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('schnitt.' + k, v); } catch { } } };
 let A = null, lauf = 0, helfer = null; // A: alles zur geöffneten Aufnahme
@@ -37,16 +37,18 @@ function notnagel() { const M = menues(A.momente, A.dauer), n = Math.min(8, Math
 
 // ── Stimme verstehen
 function fragen(d, uebergabe, was, nr) { return new Promise((ok, nein) => { const f = ({ data: m }) => { if (m.typ === 'laden') { zeig('l2', .05 + .45 * m.da / Math.max(m.von, 1), `Spracherkennung lädt, ${Math.round(m.da / 1e6)} von ${Math.round(m.von / 1e6)} MB. Nur beim ersten Mal.`); return; } if (m.nr !== undefined && m.nr !== nr) return; if (m.typ === was || m.typ === 'fehler') { helfer.removeEventListener('message', f); m.typ === 'fehler' ? nein(new Error(m.text)) : ok(m); } }; helfer.addEventListener('message', f); helfer.addEventListener('error', e => nein(new Error(e.message || 'Spracherkennung startet nicht')), { once: true }); helfer.postMessage(d, uebergabe || []); }); }
+let ueber = null; $('ohne').onclick = () => ueber?.(); // Download überspringen
 async function stimme(an, nr) {
+  await wahlBereit;
   const g = +radio('genau'), q = an ? an.ton : A.blob; if (!q || !A.ton && !an) { zeig('l2', 1, 'Keine Stimme in der Aufnahme'); return; }
   zeig('l2', .01, 'Ton wird gelesen'); let pcm = null; try { pcm = await mono16(q, p => zeig('l2', .05 * p, 'Ton wird gelesen')); } catch (e) { console.warn(e); } if (nr !== lauf) return; if (!pcm?.length) { zeig('l2', 1, 'Keine Stimme in der Aufnahme'); return; }
   A.pcm = pcm; const s = sprechstellen(pcm); A.stellen = s.stellen; A.huell = s; bandZeichnen(); const B = pakete(s.stellen); if (!B.length) { zeig('l2', 1, 'Du sagst nichts in der Aufnahme'); return; }
   if (g < 0) { zeig('l2', 1, 'Ohne Untertitel'); stumm(); return; }
   try {
-    if (window.STIMME_TEST) A.worte = await window.STIMME_TEST(B, pcm); else { helfer ||= new Worker('stimme.js?v=97a80028', { type: 'module' }); await fragen({ typ: 'laden', genau: g === 1 }, null, 'bereit'); if (nr !== lauf) return;
+    if (window.STIMME_TEST) A.worte = await window.STIMME_TEST(B, pcm); else { helfer ||= new Worker('stimme.js?v=1f77dd4c', { type: 'module' }); const weg = new Promise(r => { ueber = () => r(1); }); $('ohne').hidden = false; const x = await Promise.race([weg, fragen({ typ: 'laden', genau: g === 1 }, null, 'bereit')]); $('ohne').hidden = true; if (nr !== lauf) return; if (x === 1) { helfer.terminate(); helfer = null; zeig('l2', 1, 'Ohne Untertitel'); stumm(); return; }
       for (let i = 0; i < B.length; i++) { zeig('l2', .5 + .5 * i / B.length, `Höre zu, ${uhr(B[i].teile[0].a)} von ${uhr(A.dauer)}`); const t = packen(B[i], pcm), r = await fragen({ typ: 'hoeren', nr: i, pcm: t }, [t.buffer], 'worte', i); if (nr !== lauf) return; A.worte.push(...auspacken(B[i], putzen(r.worte))); } }
     A.saetze = saetze(A.worte, A.stellen); const n = A.worte.length; zeig('l2', 1, n ? `${n} Wörter verstanden` : 'Nichts verstanden');
-  } catch (e) { console.warn(e); zeig('l2', 1, 'Spracherkennung geht hier nicht, deshalb ohne Untertitel'); stumm(); }
+  } catch (e) { $('ohne').hidden = true; console.warn(e); zeig('l2', 1, 'Spracherkennung geht hier nicht, deshalb ohne Untertitel'); stumm(); }
 }
 function stumm() { A.saetze = A.stellen.filter(r => r.b - r.a > .8).map(r => ({ a: r.a, b: r.b, worte: [], text: '', laut: r.laut, wert: .6 + clamp(r.laut, 0, 2.5) * .9 })); }
 
@@ -128,7 +130,7 @@ $('waehlen').onclick = () => $('datei').click(); $('datei').onchange = e => { co
 addEventListener('dragover', e => { e.preventDefault(); $('wurf').classList.add('da'); }); addEventListener('dragleave', e => { if (!e.relatedTarget) $('wurf').classList.remove('da'); }); addEventListener('drop', e => { e.preventDefault(); $('wurf').classList.remove('da'); const f = e.dataTransfer.files[0]; if (f) start(f, f.name); });
 addEventListener('resize', bandZeichnen); addEventListener('beforeunload', e => { if (A?.fertig && !A.weg) e.preventDefault(); }); $('speichern').addEventListener('click', () => { A.weg = true; });
 // Untertitel-Stufe: ohne Grafikkarte im Browser nur die schnelle
-(async () => { let gpu = false; try { gpu = !!await navigator.gpu?.requestAdapter(); } catch { } const r = document.querySelectorAll('input[name=genau]'), T = { 1: 'Lädt beim ersten Mal etwa 760 MB und versteht dich am besten.', 0: 'Lädt beim ersten Mal etwa 300 MB, verhört sich öfter.', '-1': 'Es wird nichts geladen und nichts eingeblendet.' }, txt = () => { $('genaut').textContent = T[radio('genau')] + (radio('genau') === '-1' ? '' : ' Deine Stimme bleibt auf deinem Rechner.'); }; const w = merk.get('genau', gpu ? '1' : '0'); for (const x of r) { x.checked = x.value === (w === '1' && !gpu ? '0' : w); if (x.value === '1') x.parentElement.hidden = !gpu; x.onchange = () => { merk.set('genau', x.value); txt(); }; } txt(); })();
+const wahlBereit = (async () => { let gpu = false; try { gpu = !!await navigator.gpu?.requestAdapter(); } catch { } const r = document.querySelectorAll('input[name=genau]'), T = { 1: 'Lädt beim ersten Mal etwa 760 MB und versteht dich am besten.', 0: 'Lädt beim ersten Mal etwa 300 MB, verhört sich öfter.', '-1': 'Es wird nichts geladen und nichts eingeblendet.' }, txt = () => { $('genaut').textContent = T[radio('genau')] + (radio('genau') === '-1' ? '' : ' Deine Stimme bleibt auf deinem Rechner.'); }; const w = merk.get('genau', gpu ? '1' : '0'); for (const x of r) { x.checked = x.value === (w === '1' && !gpu ? '0' : w); if (x.value === '1') x.parentElement.hidden = !gpu; x.onchange = () => { merk.set('genau', x.value); txt(); }; } txt(); })();
 // Übergabe direkt aus dem Spiel
 addEventListener('message', e => { if (e.origin === location.origin && e.data?.aufnahme instanceof Blob && !A) start(e.data.aufnahme, e.data.name); }); if (window.opener) try { window.opener.postMessage('schnittraum-bereit', location.origin); } catch { }
 window.SCHNITT = { get A() { return A; }, start, plan, tonspur };
