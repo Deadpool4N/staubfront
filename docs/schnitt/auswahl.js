@@ -27,14 +27,15 @@ export function packen(p, pcm, sr = 16000) { const out = new Float32Array(Math.c
 export function auspacken(p, worte) { let l = -1; return worte.map(w => { const m = (w.a + w.b) / 2; let t = p.teile[0]; for (const x of p.teile) if (m >= x.o - LUECKE / 2) t = x; const a = clamp(t.a + w.a - t.o, Math.max(l, t.a), t.b), b = clamp(t.a + w.b - t.o, a + .05, t.b + .1); l = a; return { t: w.t, a, b }; }); }
 
 const QUATSCH = /untertitel(ung)?( der| von| im auftrag|:)|amara\.org|copyright|zdf|swr \d|vielen dank fürs zuschauen/i;
-const NAMEN = [[/\bstaub[\s-]?fronts?\b/gi, 'Staubfront'], [/\bdigger\b/gi, 'Digga'], [/\bko-?op\b/gi, 'Koop']];
+const NAMEN = [[/\bstaub[\s-]?fronts?\b/gi, 'Staubfront'], [/\bdigger\b/gi, 'Digga'], [/\bko-?op\b/gi, 'Koop'], [/^Brand(?=[,!.]?$)/, 'Brandt'], [/^Ok\b/, 'Okay']];
 export function putzen(worte) { const t = worte.map(w => w.t).join(' '); if (QUATSCH.test(t)) return []; const L = []; for (const w of worte) { const a = L.slice(-3).map(x => x.t.toLowerCase()); if (a.length === 3 && a.every(x => x === w.t.toLowerCase())) continue; let s = w.t; for (const [r, e] of NAMEN) s = s.replace(r, e); if (/^(Du|Dir|Dich|Dein\w*)\b/.test(s) && L.length && !/[.!?…]$/.test(L.at(-1).t)) s = s[0].toLowerCase() + s.slice(1); L.push({ ...w, t: s }); } return L; }
 
 // Worte zu Sätzen: neue Zeile bei Pause oder Satzzeichen
 export function saetze(worte, stellen) {
   const S = []; let c = null;
   for (const w of worte) { const p = c?.worte.at(-1); if (!c || w.a - p.b > .55 || /[.!?…]$/.test(p.t) && (w.a - p.b > .12 || c.worte.length > 3) || w.b - c.a > 11) S.push(c = { a: w.a, b: w.b, worte: [] }); c.worte.push(w); c.b = Math.max(c.b, w.b); }
-  for (const s of S) { s.text = s.worte.map(w => w.t).join(' '); const r = stellen.filter(r => r.b > s.a && r.a < s.b); s.laut = r.length ? Math.max(...r.map(r => r.laut)) : 0; s.wert = wert(s.text, s.laut); }
+  for (const s of S) { const i = worte.indexOf(s.worte[0]); if (!i || /[.!?…]$/.test(worte[i - 1].t)) s.worte[0].t = s.worte[0].t.replace(/^./, x => x.toUpperCase()); s.text = s.worte.map(w => w.t).join(' '); const r = stellen.filter(r => r.b > s.a && r.a < s.b); if (r.length) { if (s.a - r[0].a < .5) s.a = Math.min(s.a, r[0].a + .06); if (r.at(-1).b - s.b < .5) s.b = Math.max(s.b, r.at(-1).b - .1); } // Keine Silbe abschneiden
+    s.laut = r.length ? Math.max(...r.map(r => r.laut)) : 0; s.wert = wert(s.text, s.laut); }
   return S;
 }
 const ZAHL = '(\\d+|null|eins|ein|eine|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn|elf|hundert)';
@@ -82,14 +83,15 @@ export function reihenfolge(C, wahl) { const L = C.filter(c => wahl.has(c.id)).s
 export function stuecke(L, S, zeitlupe = true) {
   const spricht = (a, b) => S.some(s => s.worte.some(w => w.b > a && w.a < b)), top = zeitlupe ? L.flatMap(c => c.kills.map(k => ({ c, k, w: killWert(k) + (k === c.kills.at(-1) ? c.kills.length : 0) }))).filter(x => x.w >= 3 && !spricht(x.k.t - .1, x.k.t + .5) && x.k.t + .4 < x.c.b).sort((x, y) => y.w - x.w).slice(0, 2) : [];
   const P = []; let t = 0; const add = (c, a, b, v) => { if (b - a > .01) { P.push({ c, a, b, v, t, d: (b - a) / v }); t += (b - a) / v; } };
-  for (const c of L) { let a = c.a; for (const x of top.filter(x => x.c === c).sort((x, y) => x.k.t - y.k.t)) { const s = Math.max(a, x.k.t - .08); add(c, a, s, 1); add(c, s, s + .42, .42); a = s + .42; } add(c, a, c.b, 1); }
+  for (const c of L) { let a = c === L[0] && c.kills.length && !c.saetze.length ? Math.max(c.a, c.kills[0].t - .8) : c.a; // Aufhänger ohne Anlauf
+     for (const x of top.filter(x => x.c === c).sort((x, y) => x.k.t - y.k.t)) { const s = Math.max(a, x.k.t - .08); add(c, a, s, 1); add(c, s, s + .42, .42); a = s + .42; } add(c, a, c.b, 1); }
   return { P, dauer: t };
 }
 export const ziel = (P, s, c) => { const p = P.find(p => (!c || p.c === c) && s >= p.a - 1e-6 && s < p.b + 1e-6); return p ? p.t + (s - p.a) / p.v : null; };
 
 // Untertitel in kleine Häppchen, höchstens drei Worte
 export function happen(L, S, P) {
-  const H = []; for (const c of L) for (const i of c.saetze) { let h = null; for (const w of S[i].worte) { const a = ziel(P, Math.max(w.a, c.a), c), b = ziel(P, Math.min(w.b, c.b), c); if (a === null || b === null) continue; const p = h?.worte.at(-1), n = h ? h.worte.reduce((s, w) => s + w.t.length + 1, 0) + w.t.length : 0; if (!h || h.worte.length >= 3 || n > 17 || a - p.b > .45 || /[.!?…,]$/.test(p.t)) H.push(h = { a, b, worte: [] }); h.worte.push({ t: w.t, a, b }); h.b = b; } }
+  const H = []; for (const c of L) for (const i of c.saetze) { let h = null; for (const w of S[i].worte) { const a = ziel(P, Math.max(w.a, c.a), c), b = ziel(P, Math.min(w.b, c.b), c); if (a === null || b === null) continue; const p = h?.worte.at(-1), n = h ? h.worte.reduce((s, w) => s + w.t.length + 1, 0) + w.t.length : 0; if (!h || h.worte.length >= (n <= 20 && /[.!?…,]$/.test(w.t) ? 4 : 3) || n > (h.worte.length === 3 ? 20 : 17) || a - p.b > .45 || /[.!?…,]$/.test(p.t)) H.push(h = { a, b, worte: [] }); h.worte.push({ t: w.t, a, b }); h.b = b; } }
   H.sort((x, y) => x.a - y.a); H.forEach((h, i) => { const n = H[i + 1]; h.b = Math.min(h.b + .3, n ? n.a : 1e9); if (n && n.a - h.b < .25) h.b = n.a; }); return H;
 }
 // Geänderter Text: Zeiten der Worte behalten oder neu verteilen

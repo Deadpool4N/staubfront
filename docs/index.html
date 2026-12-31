@@ -49,10 +49,11 @@ img{display:block;max-width:100%;height:auto}a{color:inherit}:focus-visible{outl
 .koop div{padding:clamp(56px,8vw,130px) var(--rand);display:grid;gap:26px;align-content:center;justify-items:start}
 .koop ol{margin:0;padding:0;list-style:none;counter-reset:s;display:grid;gap:18px}.koop li{counter-increment:s;display:grid;grid-template-columns:52px minmax(0,1fr);align-items:baseline}.koop li::before{content:counter(s);font:400 40px/1 "Saira Stencil One",Impact,sans-serif;color:#ffa06b}
 
+.clip{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(30px,7vw,130px);align-items:end;padding:clamp(70px,10vw,150px) var(--rand) 0}.clip div{display:grid;gap:22px;justify-items:start;padding-bottom:clamp(40px,7vw,110px)}.clip img{height:min(86svh,860px);width:auto}
 .tasten{padding:clamp(70px,10vw,140px) var(--rand);display:grid;gap:44px}.tasten dl{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:0 clamp(28px,4vw,64px)}
 .tasten dl div{display:grid;grid-template-columns:8.2em minmax(0,1fr);gap:14px;padding:12px 0;border-top:2px solid rgba(29,19,11,.28)}.tasten dt{font-weight:700}.tasten dd{margin:0}
 footer{background:url(bilder/panzer.webp) 50% 62%/cover;color:var(--hell);position:relative;padding:clamp(180px,34vw,460px) var(--rand) clamp(34px,4vw,60px)}footer::before{content:"";position:absolute;inset:0;background:linear-gradient(rgba(24,14,7,0) 20%,rgba(24,14,7,.88))}footer>*{position:relative}footer .reihe{align-items:center;margin-bottom:30px}footer p{font-size:18px;max-width:52em}footer p+p{margin-top:8px}
-@media(max-width:900px){.trupp .text{grid-template-columns:minmax(0,1fr)}.trupp img{min-height:64vw}.karte{grid-template-columns:minmax(0,1fr);padding-left:0}.karte .orte{order:2;padding:0 var(--rand) 10px;gap:38px}.plan{position:relative;top:0;width:100%;height:auto;max-height:none;justify-self:stretch}.plan b{font-size:14px}.plan .an{font-size:14px}.plan .an span{background:var(--hell)}.plan .an::before{background:var(--hell);width:13px;height:13px}.waffen li{grid-template-columns:minmax(0,1fr);gap:12px}.koop{grid-template-columns:minmax(0,1fr)}.koop figure{min-height:64vw}}
+@media(max-width:900px){.trupp .text{grid-template-columns:minmax(0,1fr)}.clip{grid-template-columns:minmax(0,1fr)}.clip div{padding-bottom:0}.clip img{height:auto;width:min(100%,360px);justify-self:center}.trupp img{min-height:64vw}.karte{grid-template-columns:minmax(0,1fr);padding-left:0}.karte .orte{order:2;padding:0 var(--rand) 10px;gap:38px}.plan{position:relative;top:0;width:100%;height:auto;max-height:none;justify-self:stretch}.plan b{font-size:14px}.plan .an{font-size:14px}.plan .an span{background:var(--hell)}.plan .an::before{background:var(--hell);width:13px;height:13px}.waffen li{grid-template-columns:minmax(0,1fr);gap:12px}.koop{grid-template-columns:minmax(0,1fr)}.koop figure{min-height:64vw}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}html{scroll-behavior:auto}}
 </style>
 </head>
@@ -112,6 +113,16 @@ footer{background:url(bilder/panzer.webp) 50% 62%/cover;color:var(--hell);positi
     <p>Jeder bringt seinen eigenen Trupp mit. Liegt einer am Boden, hilft ihm ein Mitspieler oder ein Soldat wieder hoch. Anmelden muss sich niemand. Eure Browser verbinden sich direkt miteinander.</p>
     <a class="los" href="spiel/?koop">Koop starten</a>
   </div>
+</section>
+
+<section class="clip" aria-labelledby="s">
+  <div>
+    <h2 id="s">Aus der Runde wird ein Video</h2>
+    <p>Drück im Spiel V und red einfach drauflos. Danach schneidet der Schnittraum dein Video selbst: der krasseste Kill zuerst, deine besten Sprüche und Untertitel, Wort für Wort.</p>
+    <p>Hochkant für TikTok oder quer. Alles läuft in deinem Browser, deine Aufnahme wird nirgendwo hochgeladen.</p>
+    <a class="zwei" href="schnitt/">Zum Schnittraum</a>
+  </div>
+  <img src="bilder/schnitt.webp" width="1080" height="1920" alt="Hochkant-Video aus dem Schnittraum mit großem Untertitel und einem Schild beim Kill" loading="lazy">
 </section>
 
 <section class="tasten" aria-labelledby="t">
