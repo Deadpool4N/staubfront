@@ -1,0 +1,12 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Probe</title><pre id="o">Start</pre><script type="module">
+import { Input, BlobSource, ALL_FORMATS, AudioBufferSink } from '../vendor/mediabunny.min.js';
+import { sprechstellen, pakete, packen, auspacken, putzen, saetze } from './auswahl.js?v=c23b74f3';
+const o=document.getElementById('o'),log=t=>{o.textContent+='\n'+t};addEventListener('error',e=>log('FEHLER '+e.message));addEventListener('unhandledrejection',e=>log('FEHLER '+(e.reason?.stack||e.reason)));
+const b=await(await fetch('probe.webm')).blob(),i=new Input({formats:ALL_FORMATS,source:new BlobSource(b)}),t=await i.getPrimaryAudioTrack(),D=await i.computeDuration(),pcm=new Float32Array(Math.ceil((D+1)*16000));
+for await(const{buffer:q,timestamp}of new AudioBufferSink(t).buffers()){const f=q.sampleRate/16000,c=q.getChannelData(0),z=Math.round(timestamp*16000);for(let k=0;k<Math.floor(q.length/f);k++){let s=0,n=0;for(let j=Math.floor(k*f);j<(k+1)*f&&j<c.length;j++){s+=c[j];n++}if(z+k>=0)pcm[z+k]=s/n}}
+const S=sprechstellen(pcm),B=pakete(S.stellen);log('Dauer '+D.toFixed(1)+' Kerne '+navigator.hardwareConcurrency+' gpu '+!!navigator.gpu);log('Stellen '+S.stellen.map(r=>r.a.toFixed(1)+'-'+r.b.toFixed(1)+' ('+r.laut.toFixed(1)+')').join(' '));log('Blöcke '+B.map(r=>r.teile.length+' Teile, '+r.len.toFixed(1)+' s').join(' '));
+const w=new Worker('stimme.js?v=c23b74f3',{type:'module'}),W=[];w.onerror=e=>log('WORKER '+e.message);let t0=performance.now(),n=0,mb=0;
+const naechster=()=>{if(n>=B.length){const Z=saetze(putzen(W),S.stellen);log('FERTIG '+((performance.now()-t0)/1000).toFixed(0)+' s');for(const s of Z)log(s.a.toFixed(2)+'-'+s.b.toFixed(2)+' wert '+s.wert.toFixed(1)+' | '+s.worte.map(w=>w.t+'@'+w.a.toFixed(1)).join(' '));return}w.postMessage({typ:'hoeren',nr:n,pcm:packen(B[n],pcm)})};
+w.onmessage=({data:m})=>{if(m.typ==='laden'){if(m.da/1e6-mb>60){mb=m.da/1e6;log('lädt '+Math.round(mb)+' von '+Math.round(m.von/1e6)+' MB nach '+((performance.now()-t0)/1000).toFixed(0)+' s')}}else if(m.typ==='bereit'){log('bereit '+JSON.stringify(m.was)+' nach '+((performance.now()-t0)/1000).toFixed(0)+' s');t0=performance.now();naechster()}else if(m.typ==='worte'){log('Block '+n+' nach '+((performance.now()-t0)/1000).toFixed(0)+' s: '+m.worte.map(w=>w.t).join(' '));W.push(...auspacken(B[n],m.worte));n++;naechster()}else log(JSON.stringify(m))};
+w.postMessage({typ:'laden',genau:new URLSearchParams(location.search).has('genau')});
+</script>
