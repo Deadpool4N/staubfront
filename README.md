@@ -10,6 +10,8 @@
 
 - Sieben Waffen vom Sturmgewehr bis zum Raketenwerfer, dazu Verbesserungen im Shop
 - Ein Trupp mit drei Soldaten am Anfang und bis zu zwölf, wenn du welche dazukaufst
+- Kampfmesser mit lautlosen Kills von hinten
+- Blut in drei Stufen: Brutal, Normal oder Aus
 - Stacheldraht, Sandsäcke, Minen, Sprengfässer und Geschütze zum Aufstellen
 - Handy-Steuerung mit Zielhilfe
 - Trillerpfeife mit fünf Kommandos und vier weiteren zum Freischalten
@@ -30,6 +32,7 @@ Punkte, Rang und Käufe speichert der Browser auf deinem Gerät.
 | Maus links / rechts | Schießen / Zielen |
 | 1 bis 8, Mausrad | Waffe wechseln |
 | 3 | Trillerpfeife, danach die Nummer vom Kommando |
+| F | Messer |
 | H | Heilen lassen |
 | T | Bauen, dann R zum Drehen und F zum Einpacken |
 | N | Nächste Welle sofort starten |
@@ -64,4 +67,4 @@ python3 -m http.server -d docs   # danach http://localhost:8000 öffnen
 | `docs/vendor/` | [three.js](https://threejs.org) und [PeerJS](https://peerjs.com), beide MIT-Lizenz |
 | `docs/fonts/` | Barlow Semi Condensed und Saira Stencil One, beide SIL Open Font License |
 
-Das Spiel zeigt Gewalt und Blut. Blut lässt sich in der Pause ausschalten. Stadt und Armeen sind erfunden.
+Das Spiel zeigt Gewalt und viel Blut, wir empfehlen es ab 16. Eine offizielle Altersprüfung gibt es nicht. Blut lässt sich in der Pause ausschalten. Stadt und Armeen sind erfunden.

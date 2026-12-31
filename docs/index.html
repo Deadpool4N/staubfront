@@ -44,6 +44,7 @@ img{display:block;max-width:100%;height:auto}a{color:inherit}:focus-visible{outl
 .waffen li{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(250px,1fr);gap:clamp(20px,4vw,70px);align-items:center}
 .waffen .w{width:calc(var(--b)/1139*100%)}.waffen li p{color:var(--rauch)}.waffen .preis{font-weight:700;color:var(--tinte);font-variant-numeric:tabular-nums}
 
+.messer{margin-top:clamp(70px,10vw,150px);background:var(--tinte);color:var(--hell)}.messer img{width:100%;max-height:88svh;object-fit:cover;object-position:35% 45%}.messer .text{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,6vw,110px);padding:clamp(44px,6vw,90px) var(--rand) clamp(60px,8vw,120px)}.messer p+p{margin-top:1em}
 .bau img{width:100%;max-height:88svh;object-fit:cover;object-position:50% 70%}.bau .text{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(34px,6vw,110px);padding:clamp(44px,6vw,90px) var(--rand) clamp(70px,9vw,140px)}.bau h2{margin-bottom:.45em}
 .bau dl{margin:0;align-self:end}.bau dl div{display:grid;grid-template-columns:7.6em minmax(0,1fr) auto;gap:14px;padding:10px 0;border-top:2px solid rgba(29,19,11,.28)}.bau dt{font-weight:700}.bau dd{margin:0}.bau dd+dd{font-weight:700;font-variant-numeric:tabular-nums}
 .koop{background:var(--tinte);color:var(--hell);display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:stretch}
@@ -54,7 +55,7 @@ img{display:block;max-width:100%;height:auto}a{color:inherit}:focus-visible{outl
 .tasten{padding:clamp(70px,10vw,140px) var(--rand);display:grid;gap:44px}.tasten dl{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:0 clamp(28px,4vw,64px)}
 .tasten dl div{display:grid;grid-template-columns:8.2em minmax(0,1fr);gap:14px;padding:12px 0;border-top:2px solid rgba(29,19,11,.28)}.tasten dt{font-weight:700}.tasten dd{margin:0}
 footer{background:url(bilder/panzer.webp) 50% 62%/cover;color:var(--hell);position:relative;padding:clamp(180px,34vw,460px) var(--rand) clamp(34px,4vw,60px)}footer::before{content:"";position:absolute;inset:0;background:linear-gradient(rgba(24,14,7,0) 20%,rgba(24,14,7,.88))}footer>*{position:relative}footer .reihe{align-items:center;margin-bottom:30px}footer p{font-size:18px;max-width:52em}footer p+p{margin-top:8px}
-@media(max-width:900px){.trupp .text,.bau .text{grid-template-columns:minmax(0,1fr)}.bau img{min-height:64vw}.trupp img{min-height:64vw}.karte{grid-template-columns:minmax(0,1fr);padding-left:0}.karte .orte{order:2;padding:0 var(--rand) 10px;gap:38px}.plan{position:relative;top:0;width:100%;height:auto;max-height:none;justify-self:stretch}.plan b{font-size:14px}.plan .an{font-size:14px}.plan .an span{background:var(--hell)}.plan .an::before{background:var(--hell);width:13px;height:13px}.waffen li{grid-template-columns:minmax(0,1fr);gap:12px}.koop{grid-template-columns:minmax(0,1fr)}.koop figure{min-height:64vw}}
+@media(max-width:900px){.trupp .text,.bau .text,.messer .text{grid-template-columns:minmax(0,1fr)}.bau img,.messer img{min-height:64vw}.trupp img{min-height:64vw}.karte{grid-template-columns:minmax(0,1fr);padding-left:0}.karte .orte{order:2;padding:0 var(--rand) 10px;gap:38px}.plan{position:relative;top:0;width:100%;height:auto;max-height:none;justify-self:stretch}.plan b{font-size:14px}.plan .an{font-size:14px}.plan .an span{background:var(--hell)}.plan .an::before{background:var(--hell);width:13px;height:13px}.waffen li{grid-template-columns:minmax(0,1fr);gap:12px}.koop{grid-template-columns:minmax(0,1fr)}.koop figure{min-height:64vw}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}html{scroll-behavior:auto}}
 </style>
 </head>
@@ -106,6 +107,14 @@ footer{background:url(bilder/panzer.webp) 50% 62%/cover;color:var(--hell);positi
   </ul>
 </section>
 
+<section class="messer" aria-labelledby="m">
+  <img src="bilder/messer.webp" width="1920" height="920" alt="Du stehst mit dem Messer in der Hand hinter einem Gegner, der nichts bemerkt" loading="lazy">
+  <div class="text">
+    <h2 id="m">Schleich dich an</h2>
+    <div><p>Mit F ziehst du das Messer. Von vorne gibt es 350 Punkte, von hinten 500, und keiner hört etwas. Wenn du rennst oder schießt, dreht er sich um.</p><p>Treffer sieht man: Gegner halten sich die Wunde, hinken weiter oder sacken zusammen. Wie viel Blut du sehen willst, stellst du in der Pause ein: Brutal, Normal oder Aus.</p></div>
+  </div>
+</section>
+
 <section class="bau" aria-labelledby="b">
   <img src="bilder/bauen.webp" width="1920" height="890" alt="Ein Gegner hängt im Stacheldraht, daneben feuert ein Geschütz, rechts liegen Sandsäcke" loading="lazy">
   <div class="text">
@@ -127,7 +136,7 @@ footer{background:url(bilder/panzer.webp) 50% 62%/cover;color:var(--hell);positi
 <section class="tasten" aria-labelledby="t">
   <h2 id="t">Tasten</h2>
   <dl>
-    <div><dt>W A S D</dt><dd>Laufen und fahren</dd></div><div><dt>Maus links</dt><dd>Schießen</dd></div><div><dt>Maus rechts</dt><dd>Zielen, im Panzer das MG</dd></div><div><dt>1 bis 8, Mausrad</dt><dd>Waffe wechseln</dd></div><div><dt>3</dt><dd>Trillerpfeife, dann die Nummer vom Kommando</dd></div><div><dt>H</dt><dd>Heilen lassen</dd></div><div><dt>T</dt><dd>Bauen, dann R zum Drehen und F zum Einpacken</dd></div><div><dt>N</dt><dd>Nächste Welle sofort starten</dd></div><div><dt>R</dt><dd>Nachladen</dd></div><div><dt>Umschalt</dt><dd>Rennen</dd></div><div><dt>C</dt><dd>Ducken</dd></div><div><dt>Leertaste</dt><dd>Springen</dd></div><div><dt>E</dt><dd>Panzer, halten zum Verbinden und Aufhelfen</dd></div><div><dt>Q</dt><dd>Funk: Verstärkung, Nachschub, Mörser, Luftschlag, Panzer</dd></div><div><dt>B</dt><dd>Shop</dd></div><div><dt>G</dt><dd>Granate</dd></div><div><dt>X</dt><dd>Granatwerfer</dd></div><div><dt>V</dt><dd>Bildschirm und Mikrofon aufnehmen</dd></div><div><dt>P</dt><dd>Pause, dort auch Grafik und Blut</dd></div>
+    <div><dt>W A S D</dt><dd>Laufen und fahren</dd></div><div><dt>Maus links</dt><dd>Schießen</dd></div><div><dt>Maus rechts</dt><dd>Zielen, im Panzer das MG</dd></div><div><dt>1 bis 8, Mausrad</dt><dd>Waffe wechseln</dd></div><div><dt>3</dt><dd>Trillerpfeife, dann die Nummer vom Kommando</dd></div><div><dt>F</dt><dd>Messer</dd></div><div><dt>H</dt><dd>Heilen lassen</dd></div><div><dt>T</dt><dd>Bauen, dann R zum Drehen und F zum Einpacken</dd></div><div><dt>N</dt><dd>Nächste Welle sofort starten</dd></div><div><dt>R</dt><dd>Nachladen</dd></div><div><dt>Umschalt</dt><dd>Rennen</dd></div><div><dt>C</dt><dd>Ducken</dd></div><div><dt>Leertaste</dt><dd>Springen</dd></div><div><dt>E</dt><dd>Panzer, halten zum Verbinden und Aufhelfen</dd></div><div><dt>Q</dt><dd>Funk: Verstärkung, Nachschub, Mörser, Luftschlag, Panzer</dd></div><div><dt>B</dt><dd>Shop</dd></div><div><dt>G</dt><dd>Granate</dd></div><div><dt>X</dt><dd>Granatwerfer</dd></div><div><dt>V</dt><dd>Bildschirm und Mikrofon aufnehmen</dd></div><div><dt>P</dt><dd>Pause, dort auch Grafik und Blut</dd></div>
   </dl>
 </section>
 </main>
@@ -135,7 +144,7 @@ footer{background:url(bilder/panzer.webp) 50% 62%/cover;color:var(--hell);positi
 <footer>
   <div class="reihe"><a class="los" href="spiel/">Jetzt spielen</a><a class="zwei" href="https://github.com/Deadpool4N/staubfront">Code auf GitHub</a></div>
   <p>Am besten auf dem PC mit Chrome oder Edge und einer Grafikkarte. Auf dem Handy geht es auch: links laufen, rechts umschauen, dazu Knöpfe für alles und eine Zielhilfe.</p>
-  <p>Das Spiel zeigt Gewalt und Blut. Blut kannst du in der Pause ausschalten. Stadt und Armeen sind erfunden.</p>
+  <p>Das Spiel zeigt Gewalt und viel Blut, wir empfehlen es ab 16. Eine offizielle Altersprüfung gibt es nicht. Blut kannst du in der Pause ausschalten. Stadt und Armeen sind erfunden.</p>
 </footer>
 <script>
 // Der Ort, über den du gerade liest, wird auf der Karte hervorgehoben

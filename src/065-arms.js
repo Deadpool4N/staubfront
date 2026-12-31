@@ -83,7 +83,7 @@ let wpT = 0;
 function showArm(i) { const k = WPN[i].k; for (const q in GUN.W) GUN.W[q].g.visible = q === k; const r = GUN.rig = GUN.W[k]; GUN.magG = r.mag; GUN.bolt = r.bolt; GUN.flash.position.set(k === 'rl' ? 0 : 0, r.muz[0], r.muz[1]); G_.fls = r.fl || 1; }
 function setArm(i) { const a = PL.am[i]; PL.w = i; PL.mag = a.m; PL.res = a.r; showArm(i); }
 function takeArm(i, fast) { // Waffe wechseln
-  if (i === PL.w && !fast || !WPN[i] || !ownW(i) || PL.dead || PL.tank || G_.sw > 0) return; if (PL.wh) whistle(false); const a = PL.am[PL.w]; a.m = PL.mag; a.r = PL.res; if (G_.rel > 0) { G_.rel = 0; PL.relAt = 0; } G_.insp = 0; PL.ads = false; PL.wl = PL.w; G_.sw = .001; G_.swTo = i; G_.pump = 0; eco.cur = i; snd.play('magout', { g: .35, wet: .04 }); hud();
+  if (i === PL.w && !fast || !WPN[i] || !ownW(i) || PL.dead || PL.tank || G_.sw > 0 || KN.t > 0) return; if (PL.wh) whistle(false); const a = PL.am[PL.w]; a.m = PL.mag; a.r = PL.res; if (G_.rel > 0) { G_.rel = 0; PL.relAt = 0; } G_.insp = 0; PL.ads = false; PL.wl = PL.w; G_.sw = .001; G_.swTo = i; G_.pump = 0; eco.cur = i; snd.play('magout', { g: .35, wet: .04 }); hud();
 }
 function cycleArm(d) { for (let k = 1; k < WPN.length; k++) { const i = (PL.w + d * k + WPN.length * 9) % WPN.length; if (ownW(i)) return takeArm(i); } }
 function resetArms() { PL.am = WPN.map(w => ({ m: magOf(w), r: w.res })); const i = ownW(eco.cur | 0) ? eco.cur | 0 : 0; G_.sw = G_.wb = G_.wh = 0; PL.wh = false; setArm(i); }

@@ -174,35 +174,36 @@ const GKIND = `
   }else{c=vColor;n=vec2(0);gRough=.25;gMetal=0.;}
   gN=pert(N,n);`;
 const GVERT = 'attribute float aEdge,aKind;varying float vEdge;varying float vKind;varying vec3 vWp;varying vec3 vWn;\n';
-function gunMat(o = {}) {
+const UG = { uOcc: { value: 1 }, uBl: { value: 0 } };
+function gunMat(o = {}, bl = UG.uBl) {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, ...o });
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, U, { uOcc: UG.uOcc });
+    Object.assign(s.uniforms, U, { uOcc: UG.uOcc, uBl: bl });
     s.vertexShader = GVERT + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvWp=position;vWn=normal;vEdge=aEdge;vKind=aKind;');
-    s.fragmentShader = COMMON + 'varying float vKind;uniform mat3 normalMatrix;\n' + s.fragmentShader
-      .replace('#include <color_fragment>', `vec3 P=vWp,N=normalize(vWn);pickAxis(P,N);{${GKIND}diffuseColor.rgb=mix(vec3(.42),c,uLayers);gN=mix(N,gN,uLayers);gRough=mix(.8,gRough,uLayers);gMetal*=uLayers;}`)
+    s.fragmentShader = COMMON + 'varying float vKind;uniform mat3 normalMatrix;uniform float uBl;\n' + s.fragmentShader
+      .replace('#include <color_fragment>', `vec3 P=vWp,N=normalize(vWn);pickAxis(P,N);{${GKIND}if(uBl>.004){vec4 b1=T(tN,4.3),b2=T(tN,17.);float bz=b1.x*.55+b1.y*.30+b2.x*.28,th=mix(.98,.42,pow(uBl,.7)),bw=smoothstep(th,th+.035,bz);c=mix(c,vec3(.085,.003,.0025)*(.55+.9*b2.y),bw*.94);gRough=mix(gRough,.24,bw);gMetal*=1.-bw;}diffuseColor.rgb=mix(vec3(.42),c,uLayers);gN=mix(N,gN,uLayers);gRough=mix(.8,gRough,uLayers);gMetal*=uLayers;}`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=gRough;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=gMetal;')
       .replace('#include <normal_fragment_maps>', 'normal=normalize(normalMatrix*gN);');
   };
   m.customProgramCacheKey = () => 'gun'; return m;
 }
-const UG = { uOcc: { value: 1 } };
+
 // Soldaten: wie Waffe, aber mit Knochen. Normale über Ableitungen, weil sich die Haut verformt.
 const BUMPN = `vec3 bumpN(vec3 p,vec3 N,vec2 uv,vec2 n){vec3 a=dFdx(p),b=dFdy(p);vec2 s=dFdx(uv),t=dFdy(uv);vec3 q=cross(b,N),r=cross(N,a);vec3 T3=q*s.x+r*t.x,B3=q*s.y+r*t.y;float d=max(dot(T3,T3),dot(B3,B3));float k=d==0.?0.:inversesqrt(d);return normalize(T3*(n.x*k)+B3*(n.y*k)+N);}\n`;
-function skinMat(uW) {
+function skinMat(uW, uH) {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true });
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, U, { uW });
+    Object.assign(s.uniforms, U, { uW, uH });
     s.vertexShader = GVERT + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvWp=position;vWn=normal;vEdge=aEdge;vKind=aKind;');
-    s.fragmentShader = COMMON + 'varying float vKind;uniform vec4 uW[6];\n' + BUMPN + s.fragmentShader
-      .replace('#include <color_fragment>', `vec3 P=vWp,N=normalize(vWn);pickAxis(P,N);vec2 gn2;{
+    s.fragmentShader = COMMON + 'varying float vKind;uniform vec4 uW[10];uniform float uH;\n' + BUMPN + s.fragmentShader
+      .replace('#include <color_fragment>', `vec3 P=vWp,N=normalize(vWn);if(uH>.5&&P.y>1.60&&(length((P.xz-vec2(0.,.010))/vec2(.084,.106))>1.||P.y>1.808))discard;pickAxis(P,N);vec2 gn2;{
         int k=int(vKind+.5);vec4 m1=T(tN,.7),m2=T(tN,2.9),f=T(tCl,2.4),fw=T(tCl,.95),co=T(tCo,7.);vec3 c;vec2 n;
         if(k==3){float a=T(tN,.62).x,b=T(tN,.9).y;vec3 A=vColor,B=vColor*vec3(.58,.60,.60),C=vColor*vec3(1.42,1.32,1.16);c=mix(A,B,smoothstep(.49,.515,a));c=mix(c,C,smoothstep(.56,.585,b)*.85);c*=(.6+.8*f.z)*(.62+.76*fw.z);n=un(f)*.6+un(fw)*1.35;gRough=.95;gMetal=0.;}
         else if(k==1){c=vColor*(.7+.6*m2.x);c=mix(c,vec3(.33,.30,.27),vEdge*.5*m2.y);n=un(co)*.3;gRough=.5;gMetal=.6;}
         else if(k==5){c=vColor;n=vec2(0);gRough=.12;gMetal=.2;}
         else{c=vColor*(.65+.7*co.z)*(.75+.5*m1.x);c=mix(c,vColor*2.2+.02,vEdge*.35*m2.y);n=un(co)*.6+un(f)*.35;gRough=.86;gMetal=0.;}
         c=mix(c,DUST*.85,clamp(smoothstep(.75,.0,P.y+(m1.x-.5)*.5)*.62+smoothstep(.3,1.,N.y)*.22,0.,.75));
-        float wd=0.;for(int i=0;i<6;i++){vec3 q=P-uW[i].xyz;q.y*=q.y<0.?.55:1.;wd=max(wd,uW[i].w>0.?1.-smoothstep(uW[i].w*.35,uW[i].w,length(q)+(m2.x-.5)*uW[i].w*1.1):0.);}c=mix(c,vec3(.115,.004,.004)*(.6+.8*co.z),wd*.94);gRough=mix(gRough,.32,wd);
+        float wd=0.;for(int i=0;i<10;i++){vec3 q=P-uW[i].xyz;q.y*=q.y<0.?.55:1.;wd=max(wd,uW[i].w>0.?1.-smoothstep(uW[i].w*.35,uW[i].w,length(q)+(m2.x-.5)*uW[i].w*1.1):0.);}c=mix(c,vec3(.115,.004,.004)*(.6+.8*co.z),wd*.94);gRough=mix(gRough,.24,wd);
         gn2=n*uLayers;diffuseColor.rgb=mix(vec3(.42),c,uLayers);}`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=gRough;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=gMetal;')
       .replace('#include <normal_fragment_maps>', 'normal=bumpN(-vViewPosition,normal,gU,gn2);');

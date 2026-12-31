@@ -3,6 +3,7 @@
 // Links laufen, rechts umschauen. Knöpfe erscheinen nur, wenn sie gerade etwas tun.
 const tt = (pc, handy) => touch ? handy : pc;
 const TIC = { // Symbole auf 24 x 24
+  kn: '<path d="M4 20l4.500-4.500M7 13l4 4M8.500 14.500L18 5c1.200 2.700 1 5.500-1 7.500l-5.500 5"/>',
   fire: '<circle cx="12" cy="12" r="6.5"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/>', ads: '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><circle cx="12" cy="12" r="2"/>',
   rel: '<path d="M19.5 12a7.5 7.5 0 1 1-2.4-5.5M19.6 3.2v4.4h-4.4"/>', gren: '<circle cx="11.5" cy="14.5" r="6"/><path d="M9.5 8.7V6h4v2.7M13.5 6h2.7l2.3 3.4"/>', cr: '<path d="M12 4v11M7.500 10.700l4.500 4.500 4.500-4.500M5 20h14"/>',
   jump: '<path d="M12 15V4M7.5 8.3L12 3.8l4.500 4.500M5 20h14"/>', arm: '<path d="M4 9h12.500l3 3M4 9l3-3M4 9l3 3M20 15.500H7.500l-3-3M20 15.500l-3-3M20 15.500l-3 3"/>', fun: '<rect x="7" y="8" width="10" height="13" rx="1.500"/><path d="M9.500 8V2.500M10 12h4M10 15h4"/>', pfe: '<circle cx="9" cy="14" r="5.500"/><path d="M9 8.500h12v4.500h-6.700M9 5.500V3M4.500 7L3 5.400"/><circle cx="9" cy="14" r="1.500"/>',
@@ -11,6 +12,7 @@ const TIC = { // Symbole auf 24 x 24
 // name, Text, Abstand vom Rand rechts und unten in Einheiten, Größe, sichtbar in: f zu Fuß, t Panzer, b Bauen, p Pfeife. „l“ zählt von links, „o“ von oben
 const TBT = [
   ['fire', 'Feuer', 2.2, 2.25, 1.75, 'ftp'], ['ads', 'Zielen', .8, 3.35, 1.25, 'f'], ['jump', 'Springen', .75, .95, 1.1, 'fpb'], ['cr', 'Ducken', 2.15, .68, 1.05, 'fp'], ['rel', 'Nachladen', 3.65, 1.05, 1.1, 'f'], ['gren', 'Granate', 3.95, 2.45, 1.1, 'f'], ['gl', 'Granatwerfer', 5.15, 1.75, 1.0, 'f'], ['arm', 'Waffe', 3.05, 3.72, 1.1, 'f'],
+  ['kn', 'Messer', 1.95, 4.05, 1.2, 'f'],
   ['mg', 'MG', .85, 3.35, 1.25, 't'], ['out', 'Aussteigen', 3.8, 1.1, 1.15, 't'],
   ['set', 'Hinstellen', 2.2, 2.25, 1.75, 'b'], ['turn', 'Drehen', 3.95, 2.45, 1.15, 'b'], ['pack', 'Einpacken', 3.65, 1.05, 1.1, 'b'], ['x', 'Fertig', .8, 3.35, 1.2, 'b'],
   ['pause', 'Pause', .62, .62, .92, 'ftbp', 'o'], ['fun', 'Funk', 1.68, .62, .92, 'ftbp', 'o'], ['pfe', 'Pfeife', 2.74, .62, .92, 'fbp', 'o'], ['bau', 'Bauen', 3.8, .62, .92, 'fbp', 'o'],
@@ -21,7 +23,7 @@ const buzz = n => { try { navigator.vibrate?.(n); } catch { } };
 function touchAct(a, on) { // Was ein Knopf tut
   if (a === 'set') { if (on) bauPlace(); return; } if (a === 'fire') { AIM.f = 0; const n = TT.n = (TT.n || 0) + 1, t = performance.now(); if (on) { PL.fire = true; TT.ft = t; } else if (t - TT.ft > 70) PL.fire = false; else setTimeout(() => { if (TT.n === n) PL.fire = false; }, 70); return; } // Auch ein ganz kurzer Tipper gibt einen Schuss ab
    if (a === 'mg') { PL.ads = on; return; } if (a === 'use') { if (on) HELP.t ? key.KeyE = true : PL.tank ? tankExit() : tankEnter(); else key.KeyE = false; return; } if (!on) return;
-  ({ ads() { PL.ads = !PL.ads; if (PL.ads) tch.sprint = TT.run = false; }, rel: reload, gren: throwNade, gl: launch, jump() { key.Space = true; }, cr() { PL.crouch = !PL.crouch; }, arm() { cycleArm(1); }, out: tankExit, turn: bauTurn, pack: bauPack, x() { bauUI(false); }, pause, fun() { bauUI(false); whistle(false); radioUI(!RAD.open); }, pfe() { bauUI(false); whistle(!PL.wh); }, bau() { bauUI(!BAU.on); }, heal: callHelp, skip: skipGap, shop() { shop.show(); } })[a]?.();
+  ({ ads() { PL.ads = !PL.ads; if (PL.ads) tch.sprint = TT.run = false; }, rel: reload, gren: throwNade, gl: launch, jump() { key.Space = true; }, cr() { PL.crouch = !PL.crouch; }, arm() { cycleArm(1); }, out: tankExit, turn: bauTurn, pack: bauPack, kn: messer, x() { bauUI(false); }, pause, fun() { bauUI(false); whistle(false); radioUI(!RAD.open); }, pfe() { bauUI(false); whistle(!PL.wh); }, bau() { bauUI(!BAU.on); }, heal: callHelp, skip: skipGap, shop() { shop.show(); } })[a]?.();
 }
 function makeTouch() {
   const T0 = $('touch'), st = $('stick'), kn = $('knob'), add = (a, t, cls, style) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.b = a; b.className = cls; b.setAttribute('aria-label', t); if (style) b.style.cssText = style; if (TIC[a]) b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${TIC[a]}</svg>`; T0.append(b); TT.b[a] = b; return b; };
@@ -44,7 +46,7 @@ function hints() { $('hinweis').textContent = tt('', 'Links läufst du, rechts s
 // Beim Start: ganzer Bildschirm und quer, wo der Browser das erlaubt
 function touchGo() { if (!touch) return; $('touch').hidden = false; touchMode(); if (window.__test || document.fullscreenElement) return; try { document.documentElement.requestFullscreen?.({ navigationUI: 'hide' })?.then(() => screen.orientation?.lock?.('landscape')).catch(() => { }); } catch { } }
 function touchMode() {
-  if (!touch || !TT.b.fire) return; const m = PL.tank ? 't' : BAU.on ? 'b' : PL.wh ? 'p' : 'f', liv = AL.some(aliveU), pan = PL.wh || BAU.on || RAD.open, zeig = { heal: !PL.dead && PL.hp < 92 && liv && !helped(PL) && !HELP.t, gl: !!ST.gl, pack: !!BAU.nah, use: !PL.dead && !PL.tank && !!HUDV.use && !BAU.on, skip: game.gap > 1.5 && !pan, shop: game.gap > 1.5 && !pan, arm: !PL.dead }, s = m + PL.dead + Object.values(zeig).join() + PL.ads + PL.crouch + PL.wh + BAU.on + RAD.open + HUDV.use; if (s === TT.mode) return; TT.mode = s;
+  if (!touch || !TT.b.fire) return; const m = PL.tank ? 't' : BAU.on ? 'b' : PL.wh ? 'p' : 'f', liv = AL.some(aliveU), pan = PL.wh || BAU.on || RAD.open, zeig = { heal: !PL.dead && PL.hp < 92 && liv && !helped(PL) && !HELP.t, gl: !!ST.gl, pack: !!BAU.nah, use: !PL.dead && !PL.tank && !!HUDV.use && !BAU.on, skip: game.gap > 1.5 && !pan, shop: game.gap > 1.5 && !pan, arm: !PL.dead, kn: !!HUDV.kn || KN.t > 0 }, s = m + PL.dead + Object.values(zeig).join() + PL.ads + PL.crouch + PL.wh + BAU.on + RAD.open + HUDV.use; if (s === TT.mode) return; TT.mode = s;
   for (const a in TT.b) TT.b[a].hidden = PL.dead && a !== 'pause' || !TT.b[a].dataset.m.includes(m) || zeig[a] === false; const on = { ads: PL.ads, cr: PL.crouch, pfe: PL.wh, bau: BAU.on, fun: RAD.open }; for (const a in on) TT.b[a].classList.toggle('on', !!on[a]); TT.b.use.lastChild.textContent = HUDV.use;
 }
 // Zielhilfe: bremst auf dem Gegner und zieht sanft hin. Auf Wunsch schießt sie auch von allein.
