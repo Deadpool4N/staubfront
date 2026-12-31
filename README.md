@@ -17,7 +17,6 @@
 - Jets, die angreifen, und ein eigener Luftschlag per Funk
 - Koop mit Raum-Code und Wiederbeleben
 - Aufnahmeknopf für Bild, Spielton und Mikrofon
-- [Schnittraum](https://deadpool4n.github.io/staubfront/schnitt/), der aus der Aufnahme automatisch ein Video mit den besten Kills und Untertiteln macht
 
 Punkte, Rang und Käufe speichert der Browser auf deinem Gerät.
 
@@ -44,12 +43,6 @@ Einer öffnet einen Raum und schickt den Link weiter. Die Browser verbinden sich
 
 Der Gastgeber berechnet Gegner, Trupp und Wellen. Verlässt er das Spiel, endet die Runde für alle.
 
-## Schnittraum
-
-Der Aufnahmeknopf schreibt mit, wann welcher Kill passiert, und legt deine Stimme als eigene Spur in die Videodatei. Der Schnittraum sucht daraus die besten Stellen, erkennt das Gesagte und baut ein fertiges MP4, hochkant oder quer.
-
-Alles läuft im Browser, die Aufnahme verlässt den Rechner nicht. Beim ersten Mal lädt die Seite das Sprachmodell [Whisper](https://github.com/openai/whisper) von Hugging Face und [Transformers.js](https://github.com/huggingface/transformers.js) von jsDelivr. Lesen und Schreiben der Videos übernimmt [Mediabunny](https://mediabunny.dev) (MPL 2.0). Am besten geht es mit Chrome oder Edge am PC.
-
 ## Selbst bauen
 
 Alles im Spiel entsteht aus Code: Häuser, Soldaten, Waffen, Texturen und Klänge. Es gibt keine Modelle oder Fotos zum Herunterladen.
@@ -64,8 +57,7 @@ python3 -m http.server -d docs   # danach http://localhost:8000 öffnen
 | `src/` | Quelltexte, nach Themen nummeriert |
 | `docs/` | Die fertige Webseite für GitHub Pages |
 | `docs/spiel/` | Das gebaute Spiel, nicht von Hand ändern |
-| `docs/schnitt/` | Der Schnittraum: Auswahl, Spracherkennung und Videobau |
-| `docs/vendor/` | [three.js](https://threejs.org) und [PeerJS](https://peerjs.com), beide MIT-Lizenz, und [Mediabunny](https://mediabunny.dev), MPL 2.0 |
+| `docs/vendor/` | [three.js](https://threejs.org) und [PeerJS](https://peerjs.com), beide MIT-Lizenz |
 | `docs/fonts/` | Barlow Semi Condensed und Saira Stencil One, beide SIL Open Font License |
 
 Das Spiel zeigt Gewalt und Blut. Blut lässt sich in der Pause ausschalten. Stadt und Armeen sind erfunden.
