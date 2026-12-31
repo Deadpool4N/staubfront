@@ -10,6 +10,8 @@
 
 - Sieben Waffen vom Sturmgewehr bis zum Raketenwerfer, dazu Verbesserungen im Shop
 - Ein Trupp mit drei Soldaten am Anfang und bis zu zwölf, wenn du welche dazukaufst
+- Stacheldraht, Sandsäcke, Minen, Sprengfässer und Geschütze zum Aufstellen
+- Handy-Steuerung mit Zielhilfe
 - Trillerpfeife mit fünf Kommandos und vier weiteren zum Freischalten
 - Eigene Ausrüstung für jeden Soldaten, vom Helm bis zum Maschinengewehr
 - Soldaten, die Gegner melden, dich verbinden und dir hochhelfen
@@ -29,6 +31,8 @@ Punkte, Rang und Käufe speichert der Browser auf deinem Gerät.
 | 1 bis 8, Mausrad | Waffe wechseln |
 | 3 | Trillerpfeife, danach die Nummer vom Kommando |
 | H | Heilen lassen |
+| T | Bauen, dann R zum Drehen und F zum Einpacken |
+| N | Nächste Welle sofort starten |
 | R, G, X | Nachladen, Granate, Granatwerfer |
 | Umschalt, C, Leertaste | Rennen, Ducken, Springen |
 | E | Panzer, halten zum Verbinden und Aufhelfen |

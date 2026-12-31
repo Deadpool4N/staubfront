@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Staubfront</title>
 <meta name="claude:search" content="Staubfront ist ein realistischer 3D-Ego-Shooter im Browser, auf Deutsch. Man hält eine zerstörte Straßenkreuzung in einer erfundenen Wüstenstadt gegen acht Wellen feindlicher Soldaten, mit Sturmgewehr, fahrbarem Panzer, Kameraden per Funk und Werkstatt für Waffen-Upgrades. Alles in goldenem Abendlicht, komplett aus Code gezeichnet. Auch: FPS, Kriegsspiel, Militär-Shooter, Wellen-Shooter.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600;700&family=Saira+Stencil+One&display=swap">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"}}</script>
@@ -55,7 +55,8 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--fire);backg
   <div class="fld"><span id="l2">Grafik</span><div class="seg" id="qual" role="group" aria-labelledby="l2"><button type="button">Niedrig</button><button type="button">Mittel</button><button type="button">Hoch</button></div></div>
   <div class="row"><button class="big" id="go" type="button">Einsatz starten</button><button class="sec" id="coopb" type="button">Koop</button><button class="sec" id="shop1" type="button">Shop</button></div>
   <p id="best"></p>
-  <ul class="keys desk"><li><kbd>WASD</kbd>Laufen, Fahren</li><li><kbd>Maus links</kbd>Schießen</li><li><kbd>Maus rechts</kbd>Zielen, MG</li><li><kbd>Umschalt</kbd>Rennen</li><li><kbd>E</kbd>Panzer, Aufhelfen</li><li><kbd>Q</kbd>Funk</li><li><kbd>B</kbd>Shop</li><li><kbd>R</kbd>Nachladen</li><li><kbd>G</kbd>Granate</li><li><kbd>X</kbd>Granatwerfer</li><li><kbd>C</kbd>Ducken</li><li><kbd>Leertaste</kbd>Springen</li><li><kbd>F</kbd>Waffe ansehen</li><li><kbd>V</kbd>Aufnehmen</li><li><kbd>3</kbd>Trillerpfeife</li><li><kbd>H</kbd>Heilen lassen</li><li><kbd>1 bis 8</kbd>Waffen</li></ul>
+  <p id="hinweis" class="nurhandy"></p>
+  <ul class="keys desk"><li><kbd>WASD</kbd>Laufen, Fahren</li><li><kbd>Maus links</kbd>Schießen</li><li><kbd>Maus rechts</kbd>Zielen, MG</li><li><kbd>Umschalt</kbd>Rennen</li><li><kbd>E</kbd>Panzer, Aufhelfen</li><li><kbd>Q</kbd>Funk</li><li><kbd>B</kbd>Shop</li><li><kbd>R</kbd>Nachladen</li><li><kbd>G</kbd>Granate</li><li><kbd>X</kbd>Granatwerfer</li><li><kbd>C</kbd>Ducken</li><li><kbd>Leertaste</kbd>Springen</li><li><kbd>F</kbd>Waffe ansehen</li><li><kbd>V</kbd>Aufnehmen</li><li><kbd>3</kbd>Trillerpfeife</li><li><kbd>H</kbd>Heilen lassen</li><li><kbd>1 bis 8</kbd>Waffen</li><li><kbd>T</kbd>Bauen</li><li><kbd>N</kbd>Nächste Welle</li></ul>
 </div></section>
 
 <style>
@@ -79,10 +80,13 @@ a.big,a.sec{display:inline-flex;align-items:center;text-decoration:none}a.sec{co
 <section class="ov" id="pause" hidden><div class="col">
   <h2>Pause</h2>
   <div class="row"><button class="big" id="res1" type="button">Weiter</button><button class="sec" id="shop2" type="button">Shop</button><button class="sec" id="quit" type="button">Zum Menü</button></div>
+  <label class="fld nurhandy"><span>Tempo beim Umschauen</span><input id="tsens" type="range" min=".4" max="2.4" step=".05"></label>
+  <div class="fld nurhandy"><span id="l7">Zielhilfe</span><div class="seg" id="zh" role="group" aria-labelledby="l7"><button type="button">An</button><button type="button">Aus</button></div></div>
+  <div class="fld nurhandy"><span id="l8">Automatisch schießen, wenn du auf einen Gegner zielst</span><div class="seg" id="auto" role="group" aria-labelledby="l8"><button type="button">An</button><button type="button">Aus</button></div></div>
   <div class="fld"><span id="l3">Look zerlegen, wie im Video</span><div id="look" role="group" aria-labelledby="l3"></div></div>
   <div class="fld"><span id="l4">Grafik</span><div class="seg" id="qual2" role="group" aria-labelledby="l4"><button type="button">Niedrig</button><button type="button">Mittel</button><button type="button">Hoch</button></div></div>
   <div class="fld"><span id="l5">Blut</span><div class="seg" id="blut" role="group" aria-labelledby="l5"><button type="button">An</button><button type="button">Aus</button></div></div>
-  <label class="fld"><span>Mausempfindlichkeit</span><input id="sens" type="range" min=".2" max="2.5" step=".05"></label>
+  <label class="fld desk"><span>Mausempfindlichkeit</span><input id="sens" type="range" min=".2" max="2.5" step=".05"></label>
   <label class="fld"><span>Lautstärke</span><input id="vol" type="range" min="0" max="1" step=".05"></label>
 </div></section>
 
@@ -94,7 +98,7 @@ a.big,a.sec{display:inline-flex;align-items:center;text-decoration:none}a.sec{co
 <style>
 .shopping #menu,.shopping #pause,.shopping #end{visibility:hidden}
 #shop{align-content:start;background:linear-gradient(90deg,rgba(20,13,8,.95) 0,rgba(20,13,8,.88) 46%,rgba(20,13,8,.12) 74%);z-index:5}
-#shop .col{width:min(600px,100%);gap:14px}#shop h2{font-size:clamp(38px,5vw,62px)}
+#stabs{grid-auto-columns:auto}#stabs button{padding:0 8px}@media(max-width:560px){#stabs{grid-auto-flow:row;grid-template-columns:repeat(3,1fr)}}#shop .col{width:min(600px,100%);gap:14px}#shop h2{font-size:clamp(38px,5vw,62px)}
 .stop{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}#spts{font-size:26px;font-weight:700;color:#ffb27a;font-variant-numeric:tabular-nums}
 #rk{display:grid;gap:6px}#rk div{display:flex;justify-content:space-between;gap:12px}#srank{font-weight:700;font-size:19px}#snext{color:var(--dim)}#rk i{display:block;height:7px;background:rgba(240,220,185,.18)}#sbar{display:block;height:100%;background:var(--fire);transform-origin:0 0;transition:transform .4s}
 #ups{display:grid;border-top:1px solid var(--line)}.up{display:grid;grid-template-columns:minmax(0,1fr) auto 74px;align-items:center;gap:14px;text-align:left;min-height:52px;padding:5px 10px;border:0;border-bottom:1px solid var(--line);background:none}.up:not(:disabled):hover{background:rgba(255,90,31,.2)}.up:disabled{cursor:default}.up:disabled .pr{color:var(--dim);background:none}
@@ -106,7 +110,7 @@ a.big,a.sec{display:inline-flex;align-items:center;text-decoration:none}a.sec{co
 </style>
 <section class="ov" id="shop" aria-labelledby="shoph" hidden><div class="col">
   <div class="stop"><h2 id="shoph">Shop</h2><span id="spts"></span><button class="sec" id="shopx" type="button">Zurück</button></div>
-  <div class="seg" id="stabs" role="group" aria-label="Bereich"><button type="button">Waffen</button><button type="button">Verbessern</button><button type="button">Trupp</button><button type="button">Pfeife</button><button type="button">Look</button></div>
+  <div class="seg" id="stabs" role="group" aria-label="Bereich"><button type="button">Waffen</button><button type="button">Verbessern</button><button type="button">Trupp</button><button type="button">Pfeife</button><button type="button">Bauen</button><button type="button">Look</button></div>
   <div id="rk"><div><span id="srank"></span><span id="snext"></span></div><i><b id="sbar"></b></i></div>
   <p id="snote"></p>
   <div id="ups"></div>
@@ -145,31 +149,37 @@ a.big,a.sec{display:inline-flex;align-items:center;text-decoration:none}a.sec{co
 #foe{position:absolute;left:0;top:0;width:0}#foe::before{content:"";position:absolute;left:-7px;top:-12px;border:7px solid transparent;border-top:10px solid var(--fire)}#foed{position:absolute;left:-40px;width:80px;top:-36px;text-align:center;font-weight:700;font-size:16px}
 #banner{position:absolute;left:0;right:0;top:17%;text-align:center;opacity:0;transition:opacity .5s;padding:16px;background:linear-gradient(90deg,transparent,rgba(20,13,8,.62) 32%,rgba(20,13,8,.62) 68%,transparent)}#banner.on{opacity:1;transition:opacity .12s}#ban1{font-size:clamp(34px,5vw,64px)}#ban2{font-size:21px;margin:8px 0 0}
 #gapbox{position:absolute;left:50%;top:62px;transform:translateX(-50%);background:rgba(20,13,8,.55);padding:5px 14px;white-space:nowrap}
-#touch{position:fixed;inset:0;z-index:4;touch-action:none}#stick{position:absolute;width:112px;height:112px;border:2px solid var(--line);border-radius:50%;opacity:0;pointer-events:none}#knob{position:absolute;left:32px;top:32px;width:48px;height:48px;border-radius:50%;background:rgba(240,220,185,.55)}
-#touch button{position:absolute;border:2px solid var(--line);background:rgba(20,13,8,.42);border-radius:50%;width:62px;height:62px;padding:0;font-size:14px;font-weight:600}#touch .on{background:rgba(240,220,185,.45)}
-@media(max-width:700px),(max-height:480px){#tl{left:14px;top:12px;font-size:15px}#tl b{font-size:18px}#tr{right:14px;top:58px}#hp{left:14px;bottom:14px;width:130px}#am{right:auto;left:160px;bottom:12px;text-align:left}#mag{font-size:36px}#res{font-size:18px}#am p,#arms{display:none}#cbox{width:34vw}}
+#touch{position:fixed;inset:0;z-index:4;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px);--o:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px)}
+#stick{position:absolute;left:calc(var(--l) + var(--u)*.65);bottom:calc(var(--b) + var(--u)*.85);width:calc(var(--u)*2.3);height:calc(var(--u)*2.3);border:2px solid rgba(240,220,185,.4);border-radius:50%;background:rgba(20,13,8,.2);opacity:.6;pointer-events:none}#stick.an{opacity:1}#knob{position:absolute;inset:29%;border-radius:50%;background:rgba(240,220,185,.5)}#stick i{position:absolute;left:50%;top:calc(var(--u)*-.42);margin-left:-9px;border:9px solid transparent;border-top:0;border-bottom:11px solid rgba(240,220,185,.4)}#stick.renn i{border-bottom-color:var(--fire)}#stick.renn #knob{background:var(--fire)}
+#touch button{position:absolute;padding:0;display:grid;place-items:center;border:2px solid rgba(240,220,185,.42);background:rgba(20,13,8,.4);color:var(--sand);touch-action:none}#touch button[hidden]{display:none}#touch svg{width:56%;height:56%;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+#touch .k{width:calc(var(--u)*var(--s));height:calc(var(--u)*var(--s));right:calc(var(--r) + var(--u)*(var(--x) - var(--s)/2));bottom:calc(var(--b) + var(--u)*(var(--y) - var(--s)/2));border-radius:50%}#touch .k.o{bottom:auto;top:calc(var(--o) + var(--u)*(var(--y) - var(--s)/2));border-radius:0}#touch .k.l{right:auto;left:calc(var(--l) + var(--u)*(var(--x) - var(--s)/2))}
+#touch .big{background:rgba(240,86,29,.5);border-color:rgba(255,170,120,.75)}#touch .on{background:var(--sand);color:var(--ink)}#touch .ge{background:rgba(240,220,185,.6);color:var(--ink)}#touch .big.ge{background:var(--fire)}
+#touch .pill{display:flex;align-items:center;gap:9px;min-height:calc(var(--u)*.86);padding:0 16px;font-weight:700;font-size:17px;white-space:nowrap;background:rgba(20,13,8,.72)}#touch .pill svg{width:24px;height:24px}#touch .pill span{pointer-events:none}
+#touch [data-b=use]{left:50%;transform:translateX(-50%);bottom:calc(var(--b) + var(--u)*2.35);border-color:var(--sand)}#touch [data-b=skip],#touch [data-b=shop]{top:calc(var(--o) + 96px);left:50%}#touch [data-b=skip]{background:var(--fire);color:#1c0b03;border-color:transparent;transform:translateX(-96%)}#touch [data-b=shop]{transform:translateX(14%)}
+.nurhandy{display:none}.finger .nurhandy{display:grid}p.nurhandy{display:none}.finger p.nurhandy{display:block}
+#bau{position:absolute;left:28px;bottom:104px;width:310px;background:rgba(20,13,8,.84);border:1px solid var(--line);padding:12px;text-shadow:none;z-index:1}#bau h3{margin:0 0 8px;font-size:18px}#baul{display:grid;gap:4px}#baul button{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;border:0;background:rgba(240,220,185,.08);padding:3px 10px;min-height:38px;font-size:18px;line-height:1.2}#baul em{font-style:normal;font-weight:700;color:#ffb27a;font-variant-numeric:tabular-nums}#baul .on{background:var(--sand);color:var(--ink)}#baul .on em,#baul .on kbd{color:var(--ink)}#baul .off em{color:var(--dim)}#baul kbd{margin:0}#baum{min-height:1.4em;margin:9px 0 0;font-size:16px;color:var(--dim)}#bau .bk{margin:7px 0 0;font-size:15px}#bau .bk kbd{margin:0 5px 0 0}
 @media(max-width:800px){#cbox{width:28vw}}
-@media(max-width:700px),(max-height:480px){#map{left:12px;top:58px;width:104px;height:104px}#team{left:14px;top:170px;width:120px;gap:3px}#team li{font-size:13px}#team span{display:none}#team li:nth-child(n+6){display:none}#say{font-size:15px;bottom:auto;top:64px;width:46vw}#hh{display:none}#cmds{left:126px;bottom:auto;top:60px;width:210px;padding:8px}#cmds h3{display:none}}@media(pointer:coarse){#radio{left:126px!important}#cmds{pointer-events:auto}#cmdl kbd{display:none}#hud:has(#cmds:not([hidden])){z-index:5}}@media(max-width:560px){#say{width:88vw;top:auto;bottom:330px}}
-@media(max-width:560px){#am{left:14px;bottom:62px}#cbox{display:none}}
-@media(pointer:coarse){#radio{pointer-events:auto;left:14px;top:80px;bottom:auto;width:min(320px,calc(100vw - 110px));z-index:5}#radl kbd,#use{display:none}#radl button{grid-template-columns:minmax(0,1fr) auto}#hud:has(#radio:not([hidden])){z-index:5}}
-@media(max-height:480px){#radio{top:60px}#radl button{min-height:42px;padding:3px 10px}#radio h3{display:none}}
+@media(max-width:700px),(max-height:480px){#tl{left:calc(14px + env(safe-area-inset-left,0px));top:10px;font-size:15px}#tl b{font-size:18px}#map{left:calc(12px + env(safe-area-inset-left,0px));top:54px;width:92px;height:92px}#team{left:calc(112px + env(safe-area-inset-left,0px));top:56px;width:96px;gap:3px}#team li{font-size:13px}#team span{display:none}#team li:nth-child(n+6){display:none}#mag{font-size:34px}#res{font-size:17px}#hh{display:none}#banner{padding:9px}#ban1{font-size:clamp(24px,4.6vw,40px)}#ban2{font-size:16px;margin-top:3px}#gapbox{top:52px;font-size:15px}#say{font-size:15px;bottom:auto;top:30%;width:60vw}}
+.finger #hp{left:50%;transform:translateX(-106%);bottom:calc(12px + env(safe-area-inset-bottom,0px));width:min(150px,20vw)}.finger #am{left:50%;right:auto;bottom:calc(8px + env(safe-area-inset-bottom,0px));transform:translateX(4%);text-align:left;padding:4px 12px}.finger #am p,.finger #arms,.finger #use{display:none}.finger #tr{right:calc(14px + env(safe-area-inset-right,0px));top:calc(var(--u,54px)*1.22 + env(safe-area-inset-top,0px))}.finger #cbox{width:min(28vw,260px)}
+.finger #cmds,.finger #radio,.finger #bau{pointer-events:auto;left:calc(112px + env(safe-area-inset-left,0px));top:46px;bottom:auto;width:min(400px,calc(100vw - 124px - var(--u,54px)*4.6));padding:5px;border:0}.finger #cmds h3,.finger #radio h3,.finger #bau h3,.finger #cmdl kbd,.finger #radl kbd,.finger #baul kbd,.finger #radl small,.finger #cmdl small{display:none}.finger #cmdl,.finger #radl,.finger #baul{grid-template-columns:repeat(3,minmax(0,1fr))}.finger #cmdl button,.finger #radl button,.finger #baul button{display:grid;grid-template-columns:minmax(0,1fr);gap:0;align-content:center;min-height:39px;padding:1px 8px;font-size:15px;line-height:1.12}.finger #cmdl b,.finger #radl b{font-size:15px}.finger #baum{margin:4px 3px 0;font-size:14px}
+.finger #say{top:auto;left:calc(var(--u,54px)*3.1 + env(safe-area-inset-left,0px));right:calc(var(--u,54px)*4.6 + env(safe-area-inset-right,0px));width:auto;transform:none;bottom:calc(var(--u,54px)*1.3 + env(safe-area-inset-bottom,0px));font-size:15px}.finger #hud:has(#radio:not([hidden]),#cmds:not([hidden]),#bau:not([hidden])) #banner{opacity:0}
+.finger #hud:has(#radio:not([hidden]),#cmds:not([hidden]),#bau:not([hidden])){z-index:5}
+@media(max-width:560px){#cbox,.finger #cbox{display:none}#say{width:88vw;top:auto;bottom:44%}.finger #hp{left:14px;transform:none;bottom:calc(var(--u,54px)*4.9 + env(safe-area-inset-bottom,0px));width:110px}.finger #am{left:140px;transform:none;bottom:calc(var(--u,54px)*4.75 + env(safe-area-inset-bottom,0px))}.finger #cmds,.finger #radio,.finger #bau{left:10px;top:160px;width:calc(100vw - 20px)}.finger #say{left:10px;right:10px;bottom:calc(var(--u,54px)*7.4)}#touch [data-b=heal]{left:calc(var(--u)*.4);bottom:calc(var(--b) + var(--u)*3.5)}#touch [data-b=use]{bottom:calc(var(--b) + var(--u)*6.35)}#touch [data-b=skip],#touch [data-b=shop]{top:calc(var(--o) + 168px)}#gapbox{top:128px}.finger #banner{top:27%}}
 </style>
 <div id="hud" hidden>
   <div id="cbox"><div id="comp"></div></div>
   <div id="tl">Welle <b id="wave">1</b><br><span id="foes">0</span> Gegner übrig</div>
   <div id="tr"><div id="score">0</div><div id="feed"></div></div>
-  <div id="gapbox" hidden>Nächste Welle in <b id="gap">13</b> s<span class="desk">, <b>B</b> öffnet den Shop</span></div>
+  <div id="gapbox" hidden>Nächste Welle in <b id="gap">13</b> s<span class="desk">. <b>N</b> startet sofort, <b>B</b> Shop, <b>T</b> bauen</span></div>
   <div id="hp"><span id="hpv">100</span><i><b id="hpb"></b></i><em id="arb" hidden><b id="arv"></b></em></div>
   <div id="am"><div id="arms"></div><small id="wn"></small><b id="mag">30</b><span id="res">150</span><p><b id="gr">3</b> Granaten</p></div>
   <div id="cross"><u></u><u></u><u></u><u></u></div><div id="mark"><u></u><u></u><u></u><u></u></div>
-  <div id="tcr" hidden></div><div id="gund" hidden></div><div id="als"></div><div id="ord" hidden><span id="ordt"></span></div><ul id="team"></ul><div id="say" role="log" aria-live="polite"></div><div id="hh" hidden><kbd>H</kbd>Heilen lassen</div><div id="cmds" hidden><h3>Trillerpfeife</h3><div id="cmdl"></div></div><div id="air" hidden><span id="aird"></span></div><canvas id="map" width="336" height="336" aria-hidden="true"></canvas><div id="use" hidden><kbd>E</kbd><span id="uset">Einsteigen</span></div><div id="down" hidden><h3 class="st">Du bist am Boden</h3><p id="downt"></p></div>
+  <div id="tcr" hidden></div><div id="gund" hidden></div><div id="als"></div><div id="ord" hidden><span id="ordt"></span></div><ul id="team"></ul><div id="say" role="log" aria-live="polite"></div><div id="hh" hidden><kbd>H</kbd>Heilen lassen</div><div id="bau" hidden><h3>Aufstellen</h3><div id="baul"></div><p id="baum" role="status"></p><p class="desk bk"><kbd>Klick</kbd>hinstellen <kbd>R</kbd>drehen <kbd>T</kbd>fertig</p></div><div id="cmds" hidden><h3>Trillerpfeife</h3><div id="cmdl"></div></div><div id="air" hidden><span id="aird"></span></div><canvas id="map" width="336" height="336" aria-hidden="true"></canvas><div id="use" hidden><kbd>E</kbd><span id="uset">Einsteigen</span></div><div id="down" hidden><h3 class="st">Du bist am Boden</h3><p id="downt"></p></div>
   <div id="radio" hidden><h3>Funk</h3><div id="radl"></div></div>
   <div id="arcs"></div><div id="nade" hidden>Granate</div><div id="foe" hidden><span id="foed"></span></div>
   <div id="banner" role="status"><div id="ban1" class="st"></div><p id="ban2"></p></div>
 </div>
-<div id="touch" hidden><div id="stick"><div id="knob"></div></div>
-  <button data-b="fire" type="button" style="right:26px;bottom:92px;width:82px;height:82px">Feuer</button><button data-b="ads" type="button" style="right:120px;bottom:64px">Zielen</button><button data-b="rel" type="button" style="right:26px;bottom:18px">Laden</button><button data-b="gren" type="button" style="right:118px;bottom:138px">Granate</button><button data-b="cr" type="button" style="right:192px;bottom:18px">Ducken</button><button data-b="use" type="button" style="right:192px;bottom:92px">Panzer</button><button data-b="fun" type="button" style="right:14px;top:104px">Funk</button><button data-b="arm" type="button" style="right:192px;bottom:166px">Waffe</button><button data-b="pfe" type="button" style="right:14px;top:176px">Pfeife</button><button data-b="pause" type="button" style="right:14px;top:10px;width:48px;height:44px;border-radius:0">II</button>
-</div>
+<div id="touch" hidden><div id="stick"><i></i><div id="knob"></div></div></div>
 
 <style>
 #recg{position:fixed;right:22px;top:14px;z-index:6;display:flex}

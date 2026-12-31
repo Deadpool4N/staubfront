@@ -224,7 +224,7 @@ function crush(p, net) {
   for (const c of p.cols) { c.y0 = c.y; c.y = -50; }
 }
 function healProps() { for (const p of PROPS) if (p.flat) { p.flat = false; p.v.forEach(([key, s, n], i) => { const g = WM[key].geometry; g.attributes.position.array.set(p.bak[i][0], s * 3); g.attributes.normal.array.set(p.bak[i][1], s * 3); for (const t of [g.attributes.position, g.attributes.normal]) { t.addUpdateRange(s * 3, n * 3); t.needsUpdate = true; } }); if (p.bagBak) { IM[p.bk].instanceMatrix.array.set(p.bagBak, p.bag[0] * 16); IM[p.bk].instanceMatrix.needsUpdate = true; } for (const c of p.cols) c.y = c.y0; p.bak = p.bagBak = null; navDirty = .1; } }
-let COVER = [], NAV = null;
+let COVER = [], NAV = null, pathWire = 0; // pathWire: wie ungern jemand durch Stacheldraht läuft
 const worldMeshes = [];
 const later = []; // Bauschritte, damit der Ladebalken echt ist
 // Der Shader kennt nur die 8 nächsten Häuser und macht es darin dunkel
@@ -282,7 +282,7 @@ const W = (...a) => { sec(a[0], a[1]); wall(...a); };
 }
 
 // ── Wegenetz und Deckungspunkte
-const NW = X1 - X0, ND = Z1 - Z0, nidx = (x, z) => clamp(Math.floor(z - Z0), 0, ND - 1) * NW + clamp(Math.floor(x - X0), 0, NW - 1);
+const NW = X1 - X0, ND = Z1 - Z0, nidx = (x, z) => clamp(Math.floor(z - Z0), 0, ND - 1) * NW + clamp(Math.floor(x - X0), 0, NW - 1), NAVW = new Uint8Array(NW * ND);
 function blocked(x, z, r = .34) { const y = groundY(x, z); for (let a = -1; a <= 1; a += 2) for (let b = -1; b <= 1; b += 2) for (const c of cellAt(x + a * r, z + b * r)) { if (c.y + c.hy < y + .48 || c.y - c.hy > y + 1.75) continue; const dx = x - c.x, dz = z - c.z, lx = Math.abs(dx * c.c - dz * c.s) - c.hx, lz = Math.abs(dx * c.s + dz * c.c) - c.hz; if (Math.max(lx, lz) < r) return true; } return false; }
 function buildNav() {
   NAV = new Uint8Array(NW * ND); for (let j = 0; j < ND; j++) for (let i = 0; i < NW; i++) { const x = X0 + i + .5, z = Z0 + j + .5, sl = Math.max(Math.abs(groundY(x + .6, z) - groundY(x - .6, z)), Math.abs(groundY(x, z + .6) - groundY(x, z - .6))); NAV[j * NW + i] = blocked(x, z) || sl > 1.5 ? 1 : 0; }
@@ -297,9 +297,9 @@ function findPath(ax, az, bx, bz, avoid) {
   const push = (f, c) => { let i = hp.length; hp.push([f, c]); while (i) { const p = i - 1 >> 1; if (hp[p][0] <= f) break; hp[i] = hp[p]; i = p; } hp[i] = [f, c]; }, pop = () => { const t = hp[0], l = hp.pop(); if (hp.length) { let i = 0; for (;;) { let k = 2 * i + 1; if (k >= hp.length) break; if (k + 1 < hp.length && hp[k + 1][0] < hp[k][0]) k++; if (hp[k][0] >= l[0]) break; hp[i] = hp[k]; i = k; } hp[i] = l; } return t; };
   _ng[s] = 0; _ns[s] = _nst; _nf[s] = -1; let n = 0;
   while (hp.length && n++ < 5000) { const [f, c] = pop(); if (c === e) { const out = []; let k = e; while (k >= 0) { out.push(v3(X0 + k % NW + .5, 0, Z0 + (k / NW | 0) + .5)); k = _nf[k]; } out.reverse(); return smooth(out, bx, bz); } if (f > _ng[c] + hh(c) + .001) continue; const i = c % NW, j = c / NW | 0;
-    for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { if (!a && !b) continue; const x = i + a, y = j + b; if (x < 0 || y < 0 || x >= NW || y >= ND) continue; const m = y * NW + x; if (NAV[m] || a && b && (NAV[j * NW + x] || NAV[y * NW + i])) continue; let w = a && b ? 1.414 : 1; if (avoid) { const d = Math.hypot(X0 + x - avoid.x, Z0 + y - avoid.z); if (d < 13) w += (13 - d) * .35; } const g = _ng[c] + w; if (_ns[m] !== _nst || g < _ng[m] - 1e-4) { _ns[m] = _nst; _ng[m] = g; _nf[m] = c; push(g + hh(m), m); } } }
+    for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { if (!a && !b) continue; const x = i + a, y = j + b; if (x < 0 || y < 0 || x >= NW || y >= ND) continue; const m = y * NW + x; if (NAV[m] || a && b && (NAV[j * NW + x] || NAV[y * NW + i])) continue; let w = a && b ? 1.414 : 1; if (pathWire && NAVW[m]) w += pathWire; if (avoid) { const d = Math.hypot(X0 + x - avoid.x, Z0 + y - avoid.z); if (d < 13) w += (13 - d) * .35; } const g = _ng[c] + w; if (_ns[m] !== _nst || g < _ng[m] - 1e-4) { _ns[m] = _nst; _ng[m] = g; _nf[m] = c; push(g + hh(m), m); } } }
   return null;
 }
 function freeCell(x, z) { const c = nidx(x, z); if (!NAV[c]) return c; let b = -1, bd = 99; for (let a = -3; a <= 3; a++) for (let d = -3; d <= 3; d++) { const k = nidx(x + a, z + d); if (!NAV[k]) { const q = Math.hypot(X0 + k % NW + .5 - x, Z0 + (k / NW | 0) + .5 - z); if (q < bd) { bd = q; b = k; } } } return b; }
-const gridClear = (a, b) => { const d = Math.hypot(b.x - a.x, b.z - a.z), n = Math.ceil(d / .35); for (let i = 1; i < n; i++) { const t = i / n, x = lerp(a.x, b.x, t), z = lerp(a.z, b.z, t); if (NAV[nidx(x, z)] || NAV[nidx(x + .3, z)] || NAV[nidx(x - .3, z)] || NAV[nidx(x, z + .3)] || NAV[nidx(x, z - .3)]) return false; } return true; };
+const gridClear = (a, b) => { const d = Math.hypot(b.x - a.x, b.z - a.z), n = Math.ceil(d / .35); for (let i = 1; i < n; i++) { const t = i / n, x = lerp(a.x, b.x, t), z = lerp(a.z, b.z, t); if (pathWire && NAVW[nidx(x, z)]) return false; if (NAV[nidx(x, z)] || NAV[nidx(x + .3, z)] || NAV[nidx(x - .3, z)] || NAV[nidx(x, z + .3)] || NAV[nidx(x, z - .3)]) return false; } return true; };
 function smooth(p, bx, bz) { const o = [p[0]]; let i = 0; while (i < p.length - 1) { let j = Math.min(p.length - 1, i + 14); while (j > i + 1 && !gridClear(p[i], p[j])) j--; o.push(p[j]); i = j; } o.push(v3(bx, 0, bz)); return o; }
