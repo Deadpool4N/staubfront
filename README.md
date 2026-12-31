@@ -9,7 +9,10 @@
 ## Was drin ist
 
 - Sieben Waffen vom Sturmgewehr bis zum Raketenwerfer, dazu Verbesserungen im Shop
-- Zehn Kameraden, die von Anfang an mitkämpfen, und weitere zum Dazukaufen
+- Ein Trupp mit drei Soldaten am Anfang und bis zu zwölf, wenn du welche dazukaufst
+- Trillerpfeife mit fünf Kommandos und vier weiteren zum Freischalten
+- Eigene Ausrüstung für jeden Soldaten, vom Helm bis zum Maschinengewehr
+- Soldaten, die Gegner melden, dich verbinden und dir hochhelfen
 - Ein Panzer zum Einsteigen
 - Jets, die angreifen, und ein eigener Luftschlag per Funk
 - Koop mit Raum-Code und Wiederbeleben
@@ -23,10 +26,12 @@ Punkte, Rang und Käufe speichert der Browser auf deinem Gerät.
 |---|---|
 | W A S D | Laufen und fahren |
 | Maus links / rechts | Schießen / Zielen |
-| 1 bis 7, Mausrad | Waffe wechseln |
+| 1 bis 8, Mausrad | Waffe wechseln |
+| 3 | Trillerpfeife, danach die Nummer vom Kommando |
+| H | Heilen lassen |
 | R, G, X | Nachladen, Granate, Granatwerfer |
 | Umschalt, C, Leertaste | Rennen, Ducken, Springen |
-| E | Panzer, Mitspieler wiederbeleben |
+| E | Panzer, halten zum Verbinden und Aufhelfen |
 | Q | Funk |
 | B | Shop |
 | V | Aufnehmen |

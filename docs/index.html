@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Staubfront: 3D-Shooter im Browser</title>
-<meta name="description" content="Halte die Stadt mit zehn Kameraden oder im Koop mit bis zu vier Leuten. Läuft direkt im Browser, ohne Download.">
+<meta name="description" content="Halte die Stadt mit deinem Trupp oder im Koop mit bis zu vier Leuten. Läuft direkt im Browser, ohne Download.">
 <meta property="og:title" content="Staubfront">
 <meta property="og:description" content="3D-Shooter direkt im Browser. Allein mit deinem Trupp oder im Koop mit bis zu vier Leuten.">
 <meta property="og:image" content="https://deadpool4n.github.io/staubfront/bilder/vorschau.jpg">
@@ -36,6 +36,9 @@ img{display:block;max-width:100%;height:auto}a{color:inherit}:focus-visible{outl
 .plan b span{background:var(--hell);padding:4px 9px}.plan b::before{content:"";width:13px;height:13px;background:var(--hell);border:3px solid var(--tinte);rotate:45deg;transition:all .25s}
 .plan .an{font-size:25px;z-index:2}.plan .an span{background:var(--feuer)}.plan .an::before{background:var(--feuer);width:22px;height:22px}
 
+.trupp{margin-top:clamp(70px,10vw,150px);background:var(--tinte);color:var(--hell)}.trupp img{width:100%;max-height:92svh;object-fit:cover;object-position:50% 62%}
+.trupp .text{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(34px,6vw,110px);padding:clamp(44px,6vw,90px) var(--rand) clamp(60px,8vw,120px)}.trupp h2{margin-bottom:.45em}.trupp p+p{margin-top:.9em}
+.trupp dl{margin:0;align-self:end}.trupp dl div{display:grid;grid-template-columns:7.6em minmax(0,1fr);gap:14px;padding:10px 0;border-top:2px solid rgba(241,218,176,.24)}.trupp dt{font-weight:700}.trupp dd{margin:0}
 .waffen{padding:clamp(70px,10vw,150px) var(--rand);display:grid;gap:clamp(34px,4.6vw,64px)}
 .waffen ul{list-style:none;margin:0;padding:0;display:grid;gap:clamp(30px,3.6vw,54px)}
 .waffen li{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(250px,1fr);gap:clamp(20px,4vw,70px);align-items:center}
@@ -49,7 +52,7 @@ img{display:block;max-width:100%;height:auto}a{color:inherit}:focus-visible{outl
 .tasten{padding:clamp(70px,10vw,140px) var(--rand);display:grid;gap:44px}.tasten dl{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:0 clamp(28px,4vw,64px)}
 .tasten dl div{display:grid;grid-template-columns:8.2em minmax(0,1fr);gap:14px;padding:12px 0;border-top:2px solid rgba(29,19,11,.28)}.tasten dt{font-weight:700}.tasten dd{margin:0}
 footer{background:url(bilder/panzer.webp) 50% 62%/cover;color:var(--hell);position:relative;padding:clamp(180px,34vw,460px) var(--rand) clamp(34px,4vw,60px)}footer::before{content:"";position:absolute;inset:0;background:linear-gradient(rgba(24,14,7,0) 20%,rgba(24,14,7,.88))}footer>*{position:relative}footer .reihe{align-items:center;margin-bottom:30px}footer p{font-size:18px;max-width:52em}footer p+p{margin-top:8px}
-@media(max-width:900px){.karte{grid-template-columns:minmax(0,1fr);padding-left:0}.karte .orte{order:2;padding:0 var(--rand) 10px;gap:38px}.plan{position:relative;top:0;width:100%;height:auto;max-height:none;justify-self:stretch}.plan b{font-size:14px}.plan .an{font-size:14px}.plan .an span{background:var(--hell)}.plan .an::before{background:var(--hell);width:13px;height:13px}.waffen li{grid-template-columns:minmax(0,1fr);gap:12px}.koop{grid-template-columns:minmax(0,1fr)}.koop figure{min-height:64vw}}
+@media(max-width:900px){.trupp .text{grid-template-columns:minmax(0,1fr)}.trupp img{min-height:64vw}.karte{grid-template-columns:minmax(0,1fr);padding-left:0}.karte .orte{order:2;padding:0 var(--rand) 10px;gap:38px}.plan{position:relative;top:0;width:100%;height:auto;max-height:none;justify-self:stretch}.plan b{font-size:14px}.plan .an{font-size:14px}.plan .an span{background:var(--hell)}.plan .an::before{background:var(--hell);width:13px;height:13px}.waffen li{grid-template-columns:minmax(0,1fr);gap:12px}.koop{grid-template-columns:minmax(0,1fr)}.koop figure{min-height:64vw}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}html{scroll-behavior:auto}}
 </style>
 </head>
@@ -64,7 +67,7 @@ footer{background:url(bilder/panzer.webp) 50% 62%/cover;color:var(--hell);positi
 <section class="karte" aria-labelledby="k">
   <div class="orte">
     <h2 id="k">Das ist deine Stadt</h2>
-    <article class="ort" data-o="start"><h3>Du startest mit zehn Mann</h3><p>Schützen, ein Sanitäter, ein MG-Schütze, ein Scharfschütze und einer mit Raketenwerfer laufen mit dir. Wer fällt, lässt sich im Shop ersetzen.</p></article>
+    <article class="ort" data-o="start"><h3>Du startest mit drei Mann</h3><p>Keller, Vogt und Brandt laufen mit dir. Im Shop wächst dein Trupp auf bis zu zwölf Soldaten. Wer ausfällt, ist zur nächsten Welle wieder da.</p></article>
     <article class="ort" data-o="kreuz"><h3>Die Kreuzung ist umkämpft</h3><p>Acht Wellen, jede größer als die davor. Neben dem Start steht ein Panzer. Steig ein und fahr alles platt, was im Weg steht.</p></article>
     <article class="ort" data-o="flug"><h3>Ab Welle 2 kommen Jets</h3><p>Sie werfen Bomben und schießen mit der Bordkanone. Hol sie mit Rakete, MG oder Gewehr runter, oder ruf per Funk einen eigenen.</p></article>
     <article class="ort" data-o="west"><h3>In die Häuser kannst du rein</h3><p>Sechzehn Häuser sind offen. Dort bist du vor Fliegern sicher, aber an den Fenstern sitzen auch Scharfschützen.</p></article>
@@ -72,6 +75,19 @@ footer{background:url(bilder/panzer.webp) 50% 62%/cover;color:var(--hell);positi
   <figure class="plan" role="img" aria-label="Die ganze Karte von oben: im Süden der Start, in der Mitte die Kreuzung, im Norden der Flugplatz, links und rechts die Viertel">
     <b data-p="start" class="an" style="left:51%;top:88%"><span>Start</span></b><b data-p="kreuz" style="left:50%;top:67%"><span>Kreuzung</span></b><b data-p="flug" style="left:59%;top:19%"><span>Flugplatz</span></b><b data-p="west" style="left:17%;top:63%"><span>Westviertel</span></b><b data-p="west" style="left:83%;top:63%"><span>Ostviertel</span></b>
   </figure>
+</section>
+
+<section class="trupp" aria-labelledby="p">
+  <img src="bilder/trupp.webp" width="1920" height="970" alt="Du hältst die Trillerpfeife in der Hand, vor dir stehen drei Soldaten deines Trupps" loading="lazy">
+  <div class="text">
+    <div><h2 id="p">Dein Trupp hört auf dich</h2>
+      <p>Nimm mit Taste 3 die Trillerpfeife und drück die Nummer vom Kommando. Deine Soldaten melden dir, wo Gegner sind, und helfen dir hoch, wenn du am Boden liegst.</p>
+      <p>Jeder Soldat bekommt seine eigene Ausrüstung: Waffe, Weste, Helm, Visier, Verbandskasten und Handgranaten. Mit jedem Abschuss wird er besser.</p></div>
+    <dl>
+      <div><dt>Zu mir</dt><dd>Alle folgen dir</dd></div><div><dt>Stellung halten</dt><dd>Sie sichern den Punkt, auf den du zielst</dd></div><div><dt>Angriff</dt><dd>Sturm auf den Punkt im Visier</dd></div><div><dt>In Deckung</dt><dd>Alle runter hinter das Nächste</dd></div><div><dt>Heilen</dt><dd>Einer kommt und verbindet dich</dd></div>
+      <div><dt>Zielfeuer</dt><dd>Alle auf einen Gegner, 2.000 Punkte</dd></div><div><dt>Aufklären</dt><dd>Gegner erscheinen auf der Karte, 2.500 Punkte</dd></div><div><dt>Granaten</dt><dd>Jeder wirft eine auf den Punkt, 3.000 Punkte</dd></div><div><dt>Umgehen</dt><dd>Ein Teil kommt von der Seite, 4.000 Punkte</dd></div>
+    </dl>
+  </div>
 </section>
 
 <section class="waffen" aria-labelledby="w">
@@ -93,7 +109,7 @@ footer{background:url(bilder/panzer.webp) 50% 62%/cover;color:var(--hell);positi
   <div>
     <h2 id="c">Zusammen spielen</h2>
     <ol><li>Klick auf Koop und öffne einen Raum.</li><li>Schick den Link an bis zu drei Freunde.</li><li>Starte den Einsatz. Nachzügler können jederzeit dazukommen.</li></ol>
-    <p>Fällt einer, belebt ihn ein anderer wieder. Anmelden muss sich niemand. Eure Browser verbinden sich direkt miteinander.</p>
+    <p>Jeder bringt seinen eigenen Trupp mit. Liegt einer am Boden, hilft ihm ein Mitspieler oder ein Soldat wieder hoch. Anmelden muss sich niemand. Eure Browser verbinden sich direkt miteinander.</p>
     <a class="los" href="spiel/?koop">Koop starten</a>
   </div>
 </section>
@@ -101,7 +117,7 @@ footer{background:url(bilder/panzer.webp) 50% 62%/cover;color:var(--hell);positi
 <section class="tasten" aria-labelledby="t">
   <h2 id="t">Tasten</h2>
   <dl>
-    <div><dt>W A S D</dt><dd>Laufen und fahren</dd></div><div><dt>Maus links</dt><dd>Schießen</dd></div><div><dt>Maus rechts</dt><dd>Zielen, im Panzer das MG</dd></div><div><dt>1 bis 7, Mausrad</dt><dd>Waffe wechseln</dd></div><div><dt>R</dt><dd>Nachladen</dd></div><div><dt>Umschalt</dt><dd>Rennen</dd></div><div><dt>C</dt><dd>Ducken</dd></div><div><dt>Leertaste</dt><dd>Springen</dd></div><div><dt>E</dt><dd>Panzer, Mitspieler wiederbeleben</dd></div><div><dt>Q</dt><dd>Funk: Trupp, Mörser, Luftschlag, Panzer</dd></div><div><dt>B</dt><dd>Shop</dd></div><div><dt>G</dt><dd>Granate</dd></div><div><dt>X</dt><dd>Granatwerfer</dd></div><div><dt>V</dt><dd>Bildschirm und Mikrofon aufnehmen</dd></div><div><dt>P</dt><dd>Pause, dort auch Grafik und Blut</dd></div>
+    <div><dt>W A S D</dt><dd>Laufen und fahren</dd></div><div><dt>Maus links</dt><dd>Schießen</dd></div><div><dt>Maus rechts</dt><dd>Zielen, im Panzer das MG</dd></div><div><dt>1 bis 8, Mausrad</dt><dd>Waffe wechseln</dd></div><div><dt>3</dt><dd>Trillerpfeife, dann die Nummer vom Kommando</dd></div><div><dt>H</dt><dd>Heilen lassen</dd></div><div><dt>R</dt><dd>Nachladen</dd></div><div><dt>Umschalt</dt><dd>Rennen</dd></div><div><dt>C</dt><dd>Ducken</dd></div><div><dt>Leertaste</dt><dd>Springen</dd></div><div><dt>E</dt><dd>Panzer, halten zum Verbinden und Aufhelfen</dd></div><div><dt>Q</dt><dd>Funk: Verstärkung, Nachschub, Mörser, Luftschlag, Panzer</dd></div><div><dt>B</dt><dd>Shop</dd></div><div><dt>G</dt><dd>Granate</dd></div><div><dt>X</dt><dd>Granatwerfer</dd></div><div><dt>V</dt><dd>Bildschirm und Mikrofon aufnehmen</dd></div><div><dt>P</dt><dd>Pause, dort auch Grafik und Blut</dd></div>
   </dl>
 </section>
 </main>

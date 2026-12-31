@@ -78,12 +78,13 @@ function makeArms() {
     r.mag = part((h, K) => { K(0, 0x5d6238); along(h, .092, .350, [[.0395, 0], [.0395, .040], [.0540, .075], [.0600, .100], [.0560, .160], [.0360, .230], [.0140, .270], [.0140, .285], [0, .288]], 28); K(2, 0xc49a2a); along(h, .092, .441, [[.0592, 0], [.0606, .001], [.0606, .010], [.0598, .011]], 28); });
   }, { hip: v3(.160, -.215, -.300), ads: v3(.066, -.1480, -.170), muz: [.092, -.46], hl: [-.002, -.055, .060, .1, 0, 0], reach: -.12, fl: 2 });
 }
+const SLOT = ['ar', 'pi', 'pfeife', 'mp', 'sg', 'dm', 'mg', 'rl'], slotW = n => WPN.findIndex(w => w.k === SLOT[n]);
 let wpT = 0;
 function showArm(i) { const k = WPN[i].k; for (const q in GUN.W) GUN.W[q].g.visible = q === k; const r = GUN.rig = GUN.W[k]; GUN.magG = r.mag; GUN.bolt = r.bolt; GUN.flash.position.set(k === 'rl' ? 0 : 0, r.muz[0], r.muz[1]); G_.fls = r.fl || 1; }
 function setArm(i) { const a = PL.am[i]; PL.w = i; PL.mag = a.m; PL.res = a.r; showArm(i); }
 function takeArm(i, fast) { // Waffe wechseln
-  if (i === PL.w && !fast || !WPN[i] || !ownW(i) || PL.dead || PL.tank || G_.sw > 0) return; const a = PL.am[PL.w]; a.m = PL.mag; a.r = PL.res; if (G_.rel > 0) { G_.rel = 0; PL.relAt = 0; } G_.insp = 0; PL.ads = false; PL.wl = PL.w; G_.sw = .001; G_.swTo = i; G_.pump = 0; eco.cur = i; snd.play('magout', { g: .35, wet: .04 }); hud();
+  if (i === PL.w && !fast || !WPN[i] || !ownW(i) || PL.dead || PL.tank || G_.sw > 0) return; if (PL.wh) whistle(false); const a = PL.am[PL.w]; a.m = PL.mag; a.r = PL.res; if (G_.rel > 0) { G_.rel = 0; PL.relAt = 0; } G_.insp = 0; PL.ads = false; PL.wl = PL.w; G_.sw = .001; G_.swTo = i; G_.pump = 0; eco.cur = i; snd.play('magout', { g: .35, wet: .04 }); hud();
 }
 function cycleArm(d) { for (let k = 1; k < WPN.length; k++) { const i = (PL.w + d * k + WPN.length * 9) % WPN.length; if (ownW(i)) return takeArm(i); } }
-function resetArms() { PL.am = WPN.map(w => ({ m: magOf(w), r: w.res })); const i = ownW(eco.cur | 0) ? eco.cur | 0 : 0; G_.sw = 0; setArm(i); }
+function resetArms() { PL.am = WPN.map(w => ({ m: magOf(w), r: w.res })); const i = ownW(eco.cur | 0) ? eco.cur | 0 : 0; G_.sw = G_.wb = G_.wh = 0; PL.wh = false; setArm(i); }
 function fillArms(k = 1) { PL.am.forEach((a, i) => { a.r = Math.min(WPN[i].max, a.r + Math.ceil(WPN[i].max * k)); }); PL.res = Math.min(wpn().max, PL.res + Math.ceil(wpn().max * k)); }

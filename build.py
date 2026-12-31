@@ -3,7 +3,7 @@
 import pathlib, re
 root = pathlib.Path(__file__).resolve().parent
 TEILE = ['00-setup', '01-geo', '02-material', '03-render', '04-world', '045-air-models', '05-fx', '06-gun', '065-arms', '07-soldier',
-         '08-audio', '085-rec', '086-eco', '087-tank', '088-units', '0885-air', '0889-map', '0895-net', '09-game']
+         '08-audio', '085-rec', '086-eco', '087-tank', '0882-squad', '088-units', '0885-air', '0889-map', '0895-net', '09-game']
 
 def seite():
     s = (root / 'src/page.html').read_text('utf-8')
