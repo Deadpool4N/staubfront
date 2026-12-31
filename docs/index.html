@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Staubfront: 3D-Shooter im Browser</title>
+<meta name="description" content="Halte die Stadt mit zehn Kameraden oder im Koop mit bis zu vier Leuten. Läuft direkt im Browser, ohne Download.">
+<meta property="og:title" content="Staubfront">
+<meta property="og:description" content="3D-Shooter direkt im Browser. Allein mit deinem Trupp oder im Koop mit bis zu vier Leuten.">
+<meta property="og:image" content="https://deadpool4n.github.io/staubfront/bilder/vorschau.jpg">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="preload" as="image" href="bilder/stadt.webp">
+<style>
+:root{--putz:#d9b179;--hell:#f1dab0;--tinte:#1d130b;--rauch:#55402a;--feuer:#f0561d;--rand:clamp(20px,5vw,84px)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--putz);color:var(--tinte);font:500 20px/1.5 "Barlow Semi Condensed","Arial Narrow",system-ui,sans-serif}
+h1,h2{font-family:"Saira Stencil One",Impact,sans-serif;font-weight:400;line-height:.95;margin:0;text-wrap:balance}
+h2{font-size:clamp(44px,7vw,104px)}h3{font-size:clamp(25px,2.4vw,34px);line-height:1.15;font-weight:700;margin:0}p{margin:0;max-width:34em}
+img{display:block;max-width:100%;height:auto}a{color:inherit}:focus-visible{outline:4px solid var(--tinte);outline-offset:3px}
+.los{display:inline-flex;align-items:center;min-height:62px;padding:0 30px;background:var(--feuer);color:#1c0b03;font-size:24px;font-weight:700;text-decoration:none;clip-path:polygon(0 0,calc(100% - 15px) 0,100% 15px,100% 100%,15px 100%,0 calc(100% - 15px))}
+.los:hover{background:#ff7a42}.los:active{translate:0 2px}
+.zwei{display:inline-flex;align-items:center;min-height:62px;padding:0 24px;border:2px solid currentColor;font-size:22px;font-weight:600;text-decoration:none}.zwei:hover{background:rgba(241,218,176,.22)}
+
+.auf{position:relative;min-height:min(100svh,1100px);display:grid;align-content:end;color:var(--hell);background:var(--tinte) url(bilder/stadt.webp) 50% 40%/cover;padding:var(--rand)}
+.auf::before{content:"";position:absolute;inset:38% 0 0;background:linear-gradient(transparent,rgba(24,14,7,.86) 78%)}.auf>*{position:relative}
+.auf h1{font-size:clamp(58px,15.6vw,268px);margin-left:-.035em;line-height:.8}
+.auf p{font-size:clamp(20px,1.9vw,27px);margin:.9em 0 1.1em}.reihe{display:flex;flex-wrap:wrap;gap:14px}
+
+.karte{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,min(58vw,94svh));gap:clamp(28px,5vw,90px);padding:clamp(70px,10vw,150px) 0 0 var(--rand)}
+.orte{display:grid;gap:clamp(46px,11svh,120px);align-content:start;padding-bottom:clamp(60px,18svh,190px)}.ort{display:grid;gap:10px;max-width:29em}
+.plan{position:sticky;top:3svh;height:94svh;max-height:58vw;margin:0;justify-self:end;aspect-ratio:1;background:url(bilder/karte.webp) 50%/cover}
+.plan b{position:absolute;translate:-50% -50%;display:grid;justify-items:center;gap:5px;font-size:18px;line-height:1.1;color:var(--tinte);white-space:nowrap;transition:font-size .25s}
+.plan b span{background:var(--hell);padding:4px 9px}.plan b::before{content:"";width:13px;height:13px;background:var(--hell);border:3px solid var(--tinte);rotate:45deg;transition:all .25s}
+.plan .an{font-size:25px;z-index:2}.plan .an span{background:var(--feuer)}.plan .an::before{background:var(--feuer);width:22px;height:22px}
+
+.waffen{padding:clamp(70px,10vw,150px) var(--rand);display:grid;gap:clamp(34px,4.6vw,64px)}
+.waffen ul{list-style:none;margin:0;padding:0;display:grid;gap:clamp(30px,3.6vw,54px)}
+.waffen li{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(250px,1fr);gap:clamp(20px,4vw,70px);align-items:center}
+.waffen .w{width:calc(var(--b)/1139*100%)}.waffen li p{color:var(--rauch)}.waffen .preis{font-weight:700;color:var(--tinte);font-variant-numeric:tabular-nums}
+
+.koop{background:var(--tinte);color:var(--hell);display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:stretch}
+.koop figure{margin:0;min-height:60svh;background:url(bilder/koop.webp) 38% 60%/cover}
+.koop div{padding:clamp(56px,8vw,130px) var(--rand);display:grid;gap:26px;align-content:center;justify-items:start}
+.koop ol{margin:0;padding:0;list-style:none;counter-reset:s;display:grid;gap:18px}.koop li{counter-increment:s;display:grid;grid-template-columns:52px minmax(0,1fr);align-items:baseline}.koop li::before{content:counter(s);font:400 40px/1 "Saira Stencil One",Impact,sans-serif;color:#ffa06b}
+
+.tasten{padding:clamp(70px,10vw,140px) var(--rand);display:grid;gap:44px}.tasten dl{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:0 clamp(28px,4vw,64px)}
+.tasten dl div{display:grid;grid-template-columns:8.2em minmax(0,1fr);gap:14px;padding:12px 0;border-top:2px solid rgba(29,19,11,.28)}.tasten dt{font-weight:700}.tasten dd{margin:0}
+footer{background:url(bilder/panzer.webp) 50% 62%/cover;color:var(--hell);position:relative;padding:clamp(180px,34vw,460px) var(--rand) clamp(34px,4vw,60px)}footer::before{content:"";position:absolute;inset:0;background:linear-gradient(rgba(24,14,7,0) 20%,rgba(24,14,7,.88))}footer>*{position:relative}footer .reihe{align-items:center;margin-bottom:30px}footer p{font-size:18px;max-width:52em}footer p+p{margin-top:8px}
+@media(max-width:900px){.karte{grid-template-columns:minmax(0,1fr);padding-left:0}.karte .orte{order:2;padding:0 var(--rand) 10px;gap:38px}.plan{position:relative;top:0;width:100%;height:auto;max-height:none;justify-self:stretch}.plan b{font-size:14px}.plan .an{font-size:14px}.plan .an span{background:var(--hell)}.plan .an::before{background:var(--hell);width:13px;height:13px}.waffen li{grid-template-columns:minmax(0,1fr);gap:12px}.koop{grid-template-columns:minmax(0,1fr)}.koop figure{min-height:64vw}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="auf">
+  <h1>Staubfront</h1>
+  <p>3D-Shooter direkt im Browser. Halte die Stadt mit deinem Trupp oder mit bis zu drei Freunden.</p>
+  <div class="reihe"><a class="los" href="spiel/">Jetzt spielen</a><a class="zwei" href="spiel/?koop">Koop starten</a></div>
+</header>
+
+<main>
+<section class="karte" aria-labelledby="k">
+  <div class="orte">
+    <h2 id="k">Das ist deine Stadt</h2>
+    <article class="ort" data-o="start"><h3>Du startest mit zehn Mann</h3><p>Schützen, ein Sanitäter, ein MG-Schütze, ein Scharfschütze und einer mit Raketenwerfer laufen mit dir. Wer fällt, lässt sich im Shop ersetzen.</p></article>
+    <article class="ort" data-o="kreuz"><h3>Die Kreuzung ist umkämpft</h3><p>Acht Wellen, jede größer als die davor. Neben dem Start steht ein Panzer. Steig ein und fahr alles platt, was im Weg steht.</p></article>
+    <article class="ort" data-o="flug"><h3>Ab Welle 2 kommen Jets</h3><p>Sie werfen Bomben und schießen mit der Bordkanone. Hol sie mit Rakete, MG oder Gewehr runter, oder ruf per Funk einen eigenen.</p></article>
+    <article class="ort" data-o="west"><h3>In die Häuser kannst du rein</h3><p>Sechzehn Häuser sind offen. Dort bist du vor Fliegern sicher, aber an den Fenstern sitzen auch Scharfschützen.</p></article>
+  </div>
+  <figure class="plan" role="img" aria-label="Die ganze Karte von oben: im Süden der Start, in der Mitte die Kreuzung, im Norden der Flugplatz, links und rechts die Viertel">
+    <b data-p="start" class="an" style="left:51%;top:88%"><span>Start</span></b><b data-p="kreuz" style="left:50%;top:67%"><span>Kreuzung</span></b><b data-p="flug" style="left:59%;top:19%"><span>Flugplatz</span></b><b data-p="west" style="left:17%;top:63%"><span>Westviertel</span></b><b data-p="west" style="left:83%;top:63%"><span>Ostviertel</span></b>
+  </figure>
+</section>
+
+<section class="waffen" aria-labelledby="w">
+  <h2 id="w">Sieben Waffen</h2>
+  <p>Jeder Treffer bringt Punkte. Damit kaufst du Waffen, Verbesserungen und Soldaten. Punkte, Rang und Waffen bleiben nach der Runde erhalten.</p>
+  <ul>
+    <li><img class="w" style="--b:870" src="bilder/waffe-ar.webp" width="870" height="359" alt="" loading="lazy"><div><h3>Sturmgewehr</h3><p>Kann alles.</p><p class="preis">Hast du von Anfang an</p></div></li>
+    <li><img class="w" style="--b:227" src="bilder/waffe-pi.webp" width="227" height="187" alt="" loading="lazy"><div><h3>Pistole</h3><p>Schnell in der Hand, wenn das Magazin leer ist.</p><p class="preis">Hast du von Anfang an</p></div></li>
+    <li><img class="w" style="--b:746" src="bilder/waffe-mp.webp" width="746" height="328" alt="" loading="lazy"><div><h3>Maschinenpistole</h3><p>Leises Dauerfeuer aus der Nähe.</p><p class="preis">3.000 Punkte</p></div></li>
+    <li><img class="w" style="--b:880" src="bilder/waffe-sg.webp" width="880" height="212" alt="" loading="lazy"><div><h3>Schrotflinte</h3><p>Neun Kugeln pro Schuss. Räumt jedes Zimmer.</p><p class="preis">5.000 Punkte</p></div></li>
+    <li><img class="w" style="--b:1065" src="bilder/waffe-dm.webp" width="1065" height="269" alt="" loading="lazy"><div><h3>Scharfschützengewehr</h3><p>Mit Zielfernrohr. Ein Treffer reicht.</p><p class="preis">9.000 Punkte</p></div></li>
+    <li><img class="w" style="--b:1025" src="bilder/waffe-mg.webp" width="1025" height="273" alt="" loading="lazy"><div><h3>Maschinengewehr</h3><p>120 Schuss am Stück, dafür läufst du langsamer.</p><p class="preis">12.000 Punkte</p></div></li>
+    <li><img class="w" style="--b:1139" src="bilder/waffe-rl.webp" width="1139" height="288" alt="" loading="lazy"><div><h3>Raketenwerfer</h3><p>Die Rakete fliegt dem Jet hinterher.</p><p class="preis">18.000 Punkte</p></div></li>
+  </ul>
+</section>
+
+<section class="koop" aria-labelledby="c">
+  <figure role="img" aria-label="Drei Soldaten gehen durch eine zerstörte Straße im Westviertel"></figure>
+  <div>
+    <h2 id="c">Zusammen spielen</h2>
+    <ol><li>Klick auf Koop und öffne einen Raum.</li><li>Schick den Link an bis zu drei Freunde.</li><li>Starte den Einsatz. Nachzügler können jederzeit dazukommen.</li></ol>
+    <p>Fällt einer, belebt ihn ein anderer wieder. Anmelden muss sich niemand. Eure Browser verbinden sich direkt miteinander.</p>
+    <a class="los" href="spiel/?koop">Koop starten</a>
+  </div>
+</section>
+
+<section class="tasten" aria-labelledby="t">
+  <h2 id="t">Tasten</h2>
+  <dl>
+    <div><dt>W A S D</dt><dd>Laufen und fahren</dd></div><div><dt>Maus links</dt><dd>Schießen</dd></div><div><dt>Maus rechts</dt><dd>Zielen, im Panzer das MG</dd></div><div><dt>1 bis 7, Mausrad</dt><dd>Waffe wechseln</dd></div><div><dt>R</dt><dd>Nachladen</dd></div><div><dt>Umschalt</dt><dd>Rennen</dd></div><div><dt>C</dt><dd>Ducken</dd></div><div><dt>Leertaste</dt><dd>Springen</dd></div><div><dt>E</dt><dd>Panzer, Mitspieler wiederbeleben</dd></div><div><dt>Q</dt><dd>Funk: Trupp, Mörser, Luftschlag, Panzer</dd></div><div><dt>B</dt><dd>Shop</dd></div><div><dt>G</dt><dd>Granate</dd></div><div><dt>X</dt><dd>Granatwerfer</dd></div><div><dt>V</dt><dd>Bildschirm und Mikrofon aufnehmen</dd></div><div><dt>P</dt><dd>Pause, dort auch Grafik und Blut</dd></div>
+  </dl>
+</section>
+</main>
+
+<footer>
+  <div class="reihe"><a class="los" href="spiel/">Jetzt spielen</a><a class="zwei" href="https://github.com/Deadpool4N/staubfront">Code auf GitHub</a></div>
+  <p>Am besten auf dem PC mit Chrome oder Edge und einer Grafikkarte. Auf dem Handy geht es auch, mit Touch-Tasten und kleinerer Grafik.</p>
+  <p>Das Spiel zeigt Gewalt und Blut. Blut kannst du in der Pause ausschalten. Stadt und Armeen sind erfunden.</p>
+</footer>
+<script>
+// Der Ort, über den du gerade liest, wird auf der Karte hervorgehoben
+const A=[...document.querySelectorAll('.ort')],P=[...document.querySelectorAll('.plan b')],an=()=>{const m=innerHeight*.45;let b=A[0],d=1e9;for(const a of A){const r=a.getBoundingClientRect(),e=Math.abs((r.top+r.bottom)/2-m);if(e<d){d=e;b=a}}for(const p of P)p.classList.toggle('an',p.dataset.p===b.dataset.o)};addEventListener('scroll',an,{passive:true});addEventListener('resize',an);an();
+</script>
+</body>
+</html>
