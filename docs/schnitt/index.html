@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Schnittraum: Staubfront</title>
+<meta name="description" content="Aus deiner Staubfront-Aufnahme wird ein fertiges Video: die krassesten Kills, deine Sprüche und Untertitel. Läuft im Browser.">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+:root{--putz:#d9b179;--hell:#f1dab0;--tinte:#1d130b;--holz:#2c1d11;--linie:rgba(241,218,176,.2);--matt:#bfa179;--feuer:#f0561d;--rand:clamp(16px,3.4vw,56px)}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100svh;background:var(--tinte);color:var(--hell);font:500 18px/1.45 "Barlow Semi Condensed","Arial Narrow",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+h1,h2{font-family:"Saira Stencil One",Impact,sans-serif;font-weight:400;line-height:1;margin:0;text-wrap:balance}p{margin:0}a{color:inherit}
+button,select,textarea{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:3px solid var(--hell);outline-offset:2px}
+header{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:18px var(--rand)}header h1{font-size:clamp(28px,3vw,44px)}header a{font-weight:600;padding:10px 0}
+.los{min-height:54px;padding:0 26px;border:0;background:var(--feuer);color:#1c0b03;font-size:21px;font-weight:700;clip-path:polygon(0 0,calc(100% - 13px) 0,100% 13px,100% 100%,13px 100%,0 calc(100% - 13px))}.los:hover{background:#ff7a42}.los:disabled{background:#6d4a30;color:var(--tinte);cursor:default}
+.zwei{min-height:54px;padding:0 20px;border:2px solid var(--linie);background:none;font-size:18px;font-weight:600}.zwei:hover{background:rgba(241,218,176,.1)}.zwei:disabled{opacity:.45;cursor:default}
+.reihe{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+
+#leer{padding:clamp(10px,3vh,40px) var(--rand) 60px;display:grid;gap:34px}
+#wurf{display:grid;justify-items:start;align-content:end;gap:18px;min-height:min(62svh,620px);padding:clamp(22px,3.4vw,52px);background:linear-gradient(transparent 20%,rgba(24,14,7,.88)),url(../bilder/trupp.webp) 50% 60%/cover;outline:3px dashed var(--linie);outline-offset:-14px}
+#wurf.da{outline-color:var(--feuer);background-color:var(--holz)}#wurf h2{font-size:clamp(38px,6.4vw,92px);max-width:11em}#wurf p{max-width:36em;font-size:20px}
+fieldset{border:0;margin:0;padding:0;min-width:0}legend{padding:0;font-weight:700;margin-bottom:8px}.seg{display:inline-flex;flex-wrap:wrap}.seg label{position:relative;display:grid;place-items:center;min-height:46px;padding:0 18px;border:2px solid var(--linie);margin-right:-2px;font-weight:600;cursor:pointer}.seg input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}.seg label:has(:checked){background:var(--hell);color:var(--tinte);border-color:var(--hell)}.seg label:has(:focus-visible){outline:3px solid var(--hell);outline-offset:2px}.klein{font-size:16px;color:var(--matt);margin-top:8px;max-width:40em}
+
+#band{display:block;width:100%;height:92px;cursor:pointer;touch-action:manipulation}.bandbox{padding:0 var(--rand);background:var(--holz)}
+#raum main{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(22px,3.4vw,60px);padding:clamp(18px,3vh,34px) var(--rand) 60px;align-items:start}
+.buehne{margin:0;position:sticky;top:18px;height:min(calc(100svh - 60px),860px);aspect-ratio:9/16;background:#000}.buehne.quer{aspect-ratio:16/9;height:auto;width:min(56vw,1100px)}.buehne canvas,.buehne video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+.pult{display:grid;gap:28px;min-width:0}.pult h2{font-size:clamp(30px,3.6vw,54px)}
+.lauf{display:grid;gap:14px;max-width:560px}.lauf div{display:grid;gap:6px}.lauf span{display:flex;justify-content:space-between;gap:16px;font-weight:600}.lauf small{font-size:16px;color:var(--matt);font-weight:500}.lauf i{height:5px;background:var(--linie);display:block}.lauf i::before{content:"";display:block;height:100%;width:100%;background:var(--feuer);transform:scaleX(var(--p,0));transform-origin:0;transition:transform .25s}.lauf .fertig i::before{background:var(--hell)}
+.wahl{display:flex;flex-wrap:wrap;gap:20px 30px}
+.stellen{list-style:none;margin:0;padding:0;display:grid}.stellen li{display:grid;grid-template-columns:136px minmax(0,1fr) auto;gap:6px 18px;padding:14px 0;border-top:1px solid var(--linie);align-items:start}.stellen .bild{padding:0;border:0;background:#000 50%/cover;aspect-ratio:16/9;position:relative;width:100%}.stellen .bild b{position:absolute;left:0;bottom:0;background:var(--tinte);padding:1px 7px;font-size:15px}
+.stellen strong{display:block;font-size:20px;line-height:1.25}.stellen small{color:var(--matt);font-size:16px}.stellen textarea{display:block;width:100%;margin-top:7px;padding:8px 10px;background:var(--holz);border:1px solid var(--linie);resize:none;font-size:18px;line-height:1.35;field-sizing:content;min-height:42px}.stellen .rein{min-height:42px;padding:0 16px;font-size:16px}
+details summary{cursor:pointer;font-weight:700;font-size:20px;padding:8px 0}.fehler{color:#ffb08a;font-weight:600}
+@media(max-width:860px){#raum main{grid-template-columns:minmax(0,1fr)}.buehne{position:relative;top:0;height:auto;width:min(100%,340px);justify-self:center}.buehne.quer{width:100%}.stellen li{grid-template-columns:104px minmax(0,1fr)}.stellen .rein{grid-column:2;justify-self:start}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><h1>Schnittraum</h1><a href="../spiel/">Zum Spiel</a></header>
+
+<section id="leer">
+  <div id="wurf">
+    <h2>Zieh deine Aufnahme hier rein</h2>
+    <p>Heraus kommt ein fertiges Video mit deinen krassesten Kills, deinen Sprüchen und Untertiteln.</p>
+    <div class="reihe"><button class="los" id="waehlen" type="button">Aufnahme wählen</button><input type="file" id="datei" accept="video/*,.mp4,.webm" hidden></div>
+    <p id="wfehler" class="fehler" role="alert" hidden></p>
+  </div>
+  <fieldset id="genau"><legend>Untertitel</legend><div class="seg"><label><input type="radio" name="genau" value="1">Genau</label><label><input type="radio" name="genau" value="0">Schnell</label><label><input type="radio" name="genau" value="-1">Ohne</label></div><p class="klein" id="genaut"></p></fieldset>
+</section>
+
+<section id="raum" hidden>
+  <div class="bandbox"><canvas id="band" role="img" aria-label="Die ganze Aufnahme mit deiner Stimme, den Kills und den ausgewählten Stellen"></canvas></div>
+  <main>
+    <figure class="buehne" id="buehne"><canvas id="bild"></canvas><video id="film" controls playsinline hidden></video></figure>
+    <div class="pult">
+      <div><h2 id="titel" role="status">Ich schaue mir deine Aufnahme an</h2></div>
+      <div class="lauf" id="lauf"><div id="l1"><span>Kills und Momente<small></small></span><i></i></div><div id="l2"><span>Deine Stimme<small></small></span><i></i></div><div id="l3"><span>Schnitt<small></small></span><i></i></div></div>
+      <p id="rfehler" class="fehler" role="alert" hidden></p>
+      <div class="reihe" id="knoepfe" hidden><button class="los" id="speichern" type="button">Video speichern</button><button class="los" id="neu" type="button" hidden>Neu schneiden</button><button class="zwei" id="andere" type="button">Andere Aufnahme</button></div>
+      <div class="wahl" id="wahl" hidden>
+        <fieldset><legend>Format</legend><div class="seg"><label><input type="radio" name="form" value="hoch" checked>Hochkant</label><label><input type="radio" name="form" value="quer">Quer</label></div></fieldset>
+        <fieldset><legend>Länge</legend><div class="seg"><label><input type="radio" name="lang" value="30">30 s</label><label><input type="radio" name="lang" value="45" checked>45 s</label><label><input type="radio" name="lang" value="75">75 s</label></div></fieldset>
+        <fieldset id="utf"><legend>Untertitel</legend><div class="seg"><label><input type="radio" name="ut" value="1" checked>An</label><label><input type="radio" name="ut" value="0">Aus</label></div></fieldset>
+      </div>
+      <div id="drin" hidden><h2 style="font-size:30px;margin-bottom:12px">Im Video</h2><ol class="stellen" id="ldrin"></ol></div>
+      <details id="raus" hidden><summary>Nicht im Video</summary><ol class="stellen" id="lraus"></ol></details>
+    </div>
+  </main>
+</section>
+<script type="module" src="schnitt.js"></script>
+</body>
+</html>
