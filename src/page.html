@@ -192,5 +192,5 @@ a.big{display:inline-flex;align-items:center;text-decoration:none}
   <p id="clipm" role="status"></p>
 </div></section>
 
-<script>setTimeout(()=>{const e=document.getElementById("ldt");if(e.textContent.startsWith("Lade die 3D"))e.textContent="Die 3D-Bibliothek lädt nicht. Prüfe deine Verbindung und lade die Seite neu."},20000)</script>
+<script>if(!document.createElement("canvas").getContext("webgl2")){window.noGL=1;document.getElementById("ldt").textContent="Dein Browser zeigt gerade keine 3D-Grafik. Schalte in den Einstellungen die Hardwarebeschleunigung ein oder nimm Chrome oder Edge auf einem Gerät mit Grafikkarte."}setTimeout(()=>{const e=document.getElementById("ldt");if(e.textContent.startsWith("Lade die 3D"))e.textContent="Die 3D-Bibliothek lädt nicht. Prüfe deine Verbindung und lade die Seite neu."},20000)</script>
 <script type="module">

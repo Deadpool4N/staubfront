@@ -153,10 +153,10 @@ document.addEventListener('pointerlockchange', () => { if (ptr()) free = false; 
 addEventListener('touchstart', () => { touch = true; }, { once: true, passive: true });
 
 // ── Qualität und Bildschleife
-const QS = [{ msaa: 0, shadow: 1536, ao: false, steps: 7, px: 0.75e6, part: .45, sh: 3 }, { msaa: 2, shadow: 2048, ao: true, steps: 10, px: 1.5e6, part: .7, sh: 2 }, { msaa: 4, shadow: 4096, ao: true, steps: 14, px: 2.4e6, part: 1, sh: 1 }]; let dyn = 1;
+const QS = [{ msaa: 0, shadow: 1536, ao: false, steps: 7, px: 0.75e6, part: .45, sh: 3 }, { msaa: 2, shadow: 2048, ao: true, steps: 10, px: 1.5e6, part: .7, sh: 2 }, { msaa: 4, shadow: 4096, ao: true, steps: 14, px: 2.4e6, part: 1, sh: 2 }]; let dyn = 1;
 function resize() { const w = innerWidth || 2, h = innerHeight || 2, q = QS[opt.qual], dp = Math.min(devicePixelRatio || 1, 2), s = Math.min(1, Math.sqrt(q.px / (w * h * dp * dp))) * dyn; renderer.setPixelRatio(1); const W2 = Math.round(w * dp * s), H2 = Math.round(h * dp * s); renderer.setSize(W2, H2, false); makeTargets(W2, H2, Q); camera.aspect = gunCam.aspect = w / h; camera.updateProjectionMatrix(); gunCam.updateProjectionMatrix(); }
 function setQuality(i) { opt.qual = i; store.set('qual', i); const q = QS[i]; Object.assign(Q, q); Q.p0 = q.part; for (const m of worldMeshes) if (m.tiny) m.castShadow = i === 2; if (!look[5]) Q.part = 0; volU.uSteps.value = q.steps; if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } sun.shadow.mapSize.set(q.shadow, q.shadow); renderer.shadowMap.autoUpdate = q.sh === 1; dyn = 1; resize(); }
-let last = 0, fr = 0, ftA = 16, ftT = 0, menuT = 0;
+let last = 0, fr = 0, ftA = 16, ftT = 0, ftH = 0, ftW = 8, ftU = 0, menuT = 0;
 function menuCam(dt) { menuT += dt; const t = menuT * .045, x = Math.sin(t) * 2.2 - .4, z = 27 + Math.cos(t * .8) * 3.5; camera.fov = 58; camera.updateProjectionMatrix(); camera.position.set(x, groundY(x, z) + 1.55 + Math.sin(menuT * .3) * .05, z); camera.rotation.set(.035 + Math.sin(menuT * .21) * .008, -.10 + Math.sin(menuT * .13) * .05, 0, 'YXZ'); camera.updateMatrixWorld(); }
 function frame(t) {
   requestAnimationFrame(frame); step(Math.min(.05, Math.max(.001, (t - last) / 1000)), t - last); last = t;
@@ -167,8 +167,8 @@ function step(dt, raw, skip) {
     if (G === 'end') { camera.updateMatrixWorld(); } }
   if (skip) return; stepBlocks(); if (blocks?.visible) for (const b of [...bodies, ...abodies]) b.shown = b.mesh.visible; if (renderer.shadowMap.autoUpdate === false) renderer.shadowMap.needsUpdate = shUp = fr % Q.sh === 0 || !sun.shadow.map || !gunSun.shadow.map; renderer.info.reset(); if (look[0]) renderFrame(); else { const B = [...bodies, ...abodies], v = B.map(b => b.mesh.visible); B.forEach(b => b.mesh.visible = false); renderFrame(); B.forEach((b, i) => b.mesh.visible = v[i]); }
   rec.draw();
-  // Auflösung automatisch anpassen, damit es flüssig bleibt
-  if (raw < 200 && G === 'play') { ftA = lerp(ftA, raw, .04); if ((ftT += raw) > 2500) { ftT = 0; if (ftA > 23 && dyn > .55) { dyn = Math.max(.55, dyn - .12); resize(); } else if (ftA < 10.5 && dyn < 1 && !rec.on) { dyn = Math.min(1, dyn + .08); resize(); } } }
+  // Auflösung automatisch anpassen: runter, wenn es ruckelt, und wieder hoch, sobald 60 Bilder sicher drin sind. Klappt das Hochgehen nicht, wartet sie länger.
+  if (raw < 200 && G === 'play') { ftA = lerp(ftA, raw, .04); if ((ftT += raw) > 2200) { ftT = 0; ftH -= 2.2; if (ftA > 22 && dyn > .55) { if (ftU) ftW = Math.min(90, ftW * 2); ftU = 0; ftH = ftW; dyn = Math.max(.55, dyn - .1); resize(); } else if (ftA < 17.8 && dyn < 1 && ftH <= 0 && !rec.on) { ftU = 1; ftH = 4; dyn = Math.min(1, dyn + .08); resize(); } else if (ftU && ftH < -8) { ftU = 0; ftW = 8; } } }
 }
 let menuGuys = null; const calm = matchMedia('(prefers-reduced-motion:reduce)').matches; if (calm) mbU.uMB.value = 0;
 function setupMenu() { const L = [[-1.9, 17.6, 0, 1, .2], [1.0, 14.5, 1, 1, -.1], [.5, 20.6, 0, .1, -.6], [-3.9, 21.9, 1, 1, .1]]; L.forEach(([x, z, c, a, y], i) => { const b = bodies[i]; b.reset(); b.pos.set(x, groundY(x, z), z); b.crouch = c; b.aim = a; b.yaw = b.ay = PI + y; b.vel.set(0, 0, 0); b.mesh.visible = true; }); tankPlace(3.9, 16.6, 2.86); TK.ty = 3.02; menuInfo(); menuGuys = dt => { for (let i = 0; i < 4; i++) { const b = bodies[i]; b.ay = PI + L[i][4] + Math.sin(menuT * .4 + i * 2) * .22; b.ap = Math.sin(menuT * .5 + i) * .03; b.pose(dt); } }; }
