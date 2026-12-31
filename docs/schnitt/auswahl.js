@@ -16,12 +16,19 @@ export function sprechstellen(pcm, sr = 16000) {
   return { stellen: out, db, schwelle: an };
 }
 
-// Nah beieinanderliegende Stellen zusammen erkennen lassen, höchstens 26 Sekunden am Stück
-export function bloecke(stellen) { const B = []; for (const r of stellen) { const l = B.at(-1); if (l && r.a - l.b < 1.1 && r.b - l.a < 26) l.b = r.b; else B.push({ a: r.a, b: r.b }); } return B.flatMap(b => { const L = []; for (let a = b.a; a < b.b; a += 26) L.push({ a, b: Math.min(b.b, a + 26) }); return L; }); }
+// Sprechstellen ohne die Pausen dazwischen hintereinanderpacken, höchstens 27 Sekunden je Paket. So muss die Erkennung selten ran.
+const LUECKE = .4;
+export function pakete(stellen) {
+  const T = stellen.flatMap(r => { const L = []; for (let a = r.a; a < r.b; a += 24) L.push({ a, b: Math.min(r.b, a + 24) }); return L; }), B = [];
+  for (const r of T) { let l = B.at(-1); if (!l || l.len + LUECKE + r.b - r.a > 27) B.push(l = { teile: [], len: 0 }); const o = l.len ? l.len + LUECKE : 0; l.teile.push({ a: r.a, b: r.b, o }); l.len = o + r.b - r.a; } return B;
+}
+export function packen(p, pcm, sr = 16000) { const out = new Float32Array(Math.ceil(p.len * sr)); for (const t of p.teile) { const q = pcm.subarray(Math.floor(t.a * sr), Math.floor(t.b * sr)); out.set(q.subarray(0, Math.max(0, out.length - Math.floor(t.o * sr))), Math.floor(t.o * sr)); } return out; }
+// Zeiten im Paket zurück in Zeiten der Aufnahme
+export function auspacken(p, worte) { let l = -1; return worte.map(w => { const m = (w.a + w.b) / 2; let t = p.teile[0]; for (const x of p.teile) if (m >= x.o - LUECKE / 2) t = x; const a = clamp(t.a + w.a - t.o, Math.max(l, t.a), t.b), b = clamp(t.a + w.b - t.o, a + .05, t.b + .1); l = a; return { t: w.t, a, b }; }); }
 
 const QUATSCH = /untertitel(ung)?( der| von| im auftrag|:)|amara\.org|copyright|zdf|swr \d|vielen dank fürs zuschauen/i;
 const NAMEN = [[/\bstaub[\s-]?fronts?\b/gi, 'Staubfront'], [/\bdigger\b/gi, 'Digga'], [/\bko-?op\b/gi, 'Koop']];
-export function putzen(worte) { const t = worte.map(w => w.t).join(' '); if (QUATSCH.test(t)) return []; const L = []; for (const w of worte) { const a = L.slice(-3).map(x => x.t.toLowerCase()); if (a.length === 3 && a.every(x => x === w.t.toLowerCase())) continue; let s = w.t; for (const [r, e] of NAMEN) s = s.replace(r, e); L.push({ ...w, t: s }); } return L; }
+export function putzen(worte) { const t = worte.map(w => w.t).join(' '); if (QUATSCH.test(t)) return []; const L = []; for (const w of worte) { const a = L.slice(-3).map(x => x.t.toLowerCase()); if (a.length === 3 && a.every(x => x === w.t.toLowerCase())) continue; let s = w.t; for (const [r, e] of NAMEN) s = s.replace(r, e); if (/^(Du|Dir|Dich|Dein\w*)\b/.test(s) && L.length && !/[.!?…]$/.test(L.at(-1).t)) s = s[0].toLowerCase() + s.slice(1); L.push({ ...w, t: s }); } return L; }
 
 // Worte zu Sätzen: neue Zeile bei Pause oder Satzzeichen
 export function saetze(worte, stellen) {

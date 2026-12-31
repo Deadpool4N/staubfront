@@ -1,6 +1,6 @@
 // Schnittraum: Aufnahme lesen, Stimme verstehen, beste Stellen wählen, Video bauen
 import { Input, Output, BlobSource, BufferTarget, Mp4OutputFormat, ALL_FORMATS, VideoSampleSink, CanvasSink, AudioBufferSink, CanvasSource, AudioBufferSource, getFirstEncodableVideoCodec, getFirstEncodableAudioCodec } from '../vendor/mediabunny.min.js';
-import { clamp, sprechstellen, bloecke, putzen, saetze, kandidaten, auswahl, reihenfolge, stuecke, happen, umtexten, menues, killText, killWert } from './auswahl.js';
+import { clamp, sprechstellen, pakete, packen, auspacken, putzen, saetze, kandidaten, auswahl, reihenfolge, stuecke, happen, umtexten, menues, killText, killWert } from './auswahl.js';
 const $ = id => document.getElementById(id), uhr = s => (s / 60 | 0) + ':' + String(Math.floor(s % 60)).padStart(2, '0'), radio = n => document.querySelector(`input[name=${n}]:checked`)?.value, ruhe = () => new Promise(r => setTimeout(r, 0));
 const merk = { get(k, d) { try { return localStorage.getItem('schnitt.' + k) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('schnitt.' + k, v); } catch { } } };
 let A = null, lauf = 0, helfer = null; // A: alles zur geöffneten Aufnahme
@@ -40,11 +40,11 @@ function fragen(d, uebergabe, was, nr) { return new Promise((ok, nein) => { cons
 async function stimme(an, nr) {
   const g = +radio('genau'), q = an ? an.ton : A.blob; if (!q || !A.ton && !an) { zeig('l2', 1, 'Keine Stimme in der Aufnahme'); return; }
   zeig('l2', .01, 'Ton wird gelesen'); let pcm = null; try { pcm = await mono16(q, p => zeig('l2', .05 * p, 'Ton wird gelesen')); } catch (e) { console.warn(e); } if (nr !== lauf) return; if (!pcm?.length) { zeig('l2', 1, 'Keine Stimme in der Aufnahme'); return; }
-  A.pcm = pcm; const s = sprechstellen(pcm); A.stellen = s.stellen; A.huell = s; bandZeichnen(); const B = bloecke(s.stellen); if (!B.length) { zeig('l2', 1, 'Du sagst nichts in der Aufnahme'); return; }
+  A.pcm = pcm; const s = sprechstellen(pcm); A.stellen = s.stellen; A.huell = s; bandZeichnen(); const B = pakete(s.stellen); if (!B.length) { zeig('l2', 1, 'Du sagst nichts in der Aufnahme'); return; }
   if (g < 0) { zeig('l2', 1, 'Ohne Untertitel'); stumm(); return; }
   try {
     if (window.STIMME_TEST) A.worte = await window.STIMME_TEST(B, pcm); else { helfer ||= new Worker('stimme.js', { type: 'module' }); await fragen({ typ: 'laden', genau: g === 1 }, null, 'bereit'); if (nr !== lauf) return;
-      for (let i = 0; i < B.length; i++) { zeig('l2', .5 + .5 * i / B.length, `Höre zu, ${uhr(B[i].a)} von ${uhr(A.dauer)}`); const st = Math.floor(B[i].a * 16000), t = pcm.slice(st, Math.ceil(B[i].b * 16000)), r = await fragen({ typ: 'hoeren', nr: i, a: B[i].a, pcm: t }, [t.buffer], 'worte', i); if (nr !== lauf) return; const W = putzen(r.worte).filter(w => w.a < B[i].b + .2); let l = B[i].a; for (const w of W) { w.a = clamp(w.a, l, B[i].b); w.b = clamp(w.b, w.a + .06, B[i].b + .3); l = w.a; } A.worte.push(...W); } }
+      for (let i = 0; i < B.length; i++) { zeig('l2', .5 + .5 * i / B.length, `Höre zu, ${uhr(B[i].teile[0].a)} von ${uhr(A.dauer)}`); const t = packen(B[i], pcm), r = await fragen({ typ: 'hoeren', nr: i, pcm: t }, [t.buffer], 'worte', i); if (nr !== lauf) return; A.worte.push(...auspacken(B[i], putzen(r.worte))); } }
     A.saetze = saetze(A.worte, A.stellen); const n = A.worte.length; zeig('l2', 1, n ? `${n} Wörter verstanden` : 'Nichts verstanden');
   } catch (e) { console.warn(e); zeig('l2', 1, 'Spracherkennung geht hier nicht, deshalb ohne Untertitel'); stumm(); }
 }

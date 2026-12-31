@@ -23,7 +23,7 @@ self.onmessage = async ({ data: d }) => {
     if (d.typ === 'laden') { postMessage({ typ: 'bereit', was: hoer ? was : await laden(d.genau) }); return; }
     if (d.typ === 'hoeren') {
       const r = await hoer(d.pcm, { language: 'german', task: 'transcribe', return_timestamps: 'word' });
-      const worte = (r.chunks || []).map(c => ({ t: c.text.trim(), a: d.a + (c.timestamp[0] ?? 0), b: d.a + (c.timestamp[1] ?? (c.timestamp[0] ?? 0) + .3) })).filter(w => w.t);
+      const worte = (r.chunks || []).map(c => ({ t: c.text.trim(), a: c.timestamp[0] ?? 0, b: c.timestamp[1] ?? (c.timestamp[0] ?? 0) + .3 })).filter(w => w.t);
       postMessage({ typ: 'worte', nr: d.nr, worte });
     }
   } catch (e) { console.error(e); postMessage({ typ: 'fehler', nr: d.nr, text: String(e?.message || e) }); }
