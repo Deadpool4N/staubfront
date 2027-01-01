@@ -171,7 +171,7 @@ function startCrew(lead = PL) { lead.order = newOrder(); lead.focus = null; lead
 
 // ── Funkgerät
 const SUP = [
-  { n: 'Verstärkung', d: '3 Mann für diesen Einsatz', p: 1000, no: () => AL.length > MAXAL - 2 ? 'Dein Trupp ist voll' : '', f(p, who) { for (let i = 0; i < 3; i++) spawnAlly(i === 2 ? 'gun' : 'rifle', who); }, t: 'Verstärkung unterwegs', s: 'Drei Mann laufen zu dir.' },
+  { n: 'Verstärkung', d: '3 Mann für diesen Einsatz', p: 1000, no: () => NET.on ? 'Im Koop gibt es keine Helfer' : AL.length > MAXAL - 2 ? 'Dein Trupp ist voll' : '', f(p, who) { for (let i = 0; i < 3; i++) spawnAlly(i === 2 ? 'gun' : 'rifle', who); }, t: 'Verstärkung unterwegs', s: 'Drei Mann laufen zu dir.' },
   { n: 'Nachschub', d: 'Munition, Granaten, Rüstung', p: 250, no: () => '', loc: 1, f() { fillArms(1); PL.gren = ST.gren; PL.ar = ST.arm; PL.hp = 100; if (TK.on && !TK.dead) tankFix(300); feed('Nachschub', 0, 'voll'); snd.pick(); hud(); }, t: 'Nachschub', s: 'Alles aufgefüllt.' },
   { n: 'Mörser', d: '8 Einschläge, wo du hinzielst', p: 900, aim: 1, no: () => RAD.q.some(q => q.m === 1) ? 'Feuert schon' : '', f(p, who) { for (let i = 0; i < 8; i++) RAD.q.push({ t: .9 + i * .38, m: 1, f() { const a = rnd() * TAU, r = Math.sqrt(rnd()) * 6.5, x = clamp(p.x + Math.cos(a) * r, X0, X1), z = clamp(p.z + Math.sin(a) * r, Z0, Z1); snd.play('whiz', { p: v3(x, 3, z), g: 1.6, r: .45 }); explode(v3(x, floorY(x, z, 20, 0) + .2, z), 5.6, { by: who }); } }); }, t: 'Mörser feuert', s: 'Geh in Deckung.' },
   { n: 'Luftschlag', d: 'Jet wirft 8 Bomben in einer Reihe', p: 1500, aim: 1, no: () => AIR.some(a => !a.foe) ? 'Jet ist schon da' : '', f(p, who) { airStrike(p, who); }, t: 'Jet im Anflug', s: 'Bomben fallen auf den roten Rauch.' },

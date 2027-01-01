@@ -10,7 +10,7 @@
 
 - Sieben Waffen vom Sturmgewehr bis zum Raketenwerfer, dazu Verbesserungen im Shop
 - Ein Trupp mit drei Soldaten am Anfang und bis zu zwölf, wenn du welche dazukaufst
-- Kampfmesser mit lautlosen Kills von hinten
+- Kampfmesser mit lautlosen Kills von hinten, dazu eine Machete im Shop
 - Blut in drei Stufen: Brutal, Normal oder Aus
 - Stacheldraht, Sandsäcke, Minen, Sprengfässer und Geschütze zum Aufstellen
 - Handy-Steuerung mit Zielhilfe
@@ -19,7 +19,7 @@
 - Soldaten, die Gegner melden, dich verbinden und dir hochhelfen
 - Ein Panzer zum Einsteigen
 - Jets, die angreifen, und ein eigener Luftschlag per Funk
-- Koop mit Raum-Code und Wiederbeleben
+- Koop mit Raum-Code und Wiederbeleben, ganz ohne Computer-Soldaten an eurer Seite
 - Aufnahmeknopf für Bild, Spielton und Mikrofon
 
 Punkte, Rang und Käufe speichert der Browser auf deinem Gerät.
@@ -48,7 +48,7 @@ Punkte, Rang und Käufe speichert der Browser auf deinem Gerät.
 
 Einer öffnet einen Raum und schickt den Link weiter. Die Browser verbinden sich danach direkt miteinander (WebRTC). Den ersten Kontakt vermittelt der kostenlose öffentliche Server von [PeerJS](https://peerjs.com). Bei einer Direktverbindung sehen die Mitspieler technisch die IP-Adresse der anderen, also teil den Link nur mit Leuten, die du kennst.
 
-Der Gastgeber berechnet Gegner, Trupp und Wellen. Verlässt er das Spiel, endet die Runde für alle.
+Im Koop gibt es keinen Trupp und keine Verstärkung, ihr seid auf euch gestellt. Der Gastgeber berechnet Gegner und Wellen. Verlässt er das Spiel, endet die Runde für alle.
 
 ## Zusammen mit Roblox
 

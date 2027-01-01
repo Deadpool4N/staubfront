@@ -203,7 +203,8 @@ function skinMat(uW, uH) {
         else if(k==5){c=vColor;n=vec2(0);gRough=.12;gMetal=.2;}
         else{c=vColor*(.65+.7*co.z)*(.75+.5*m1.x);c=mix(c,vColor*2.2+.02,vEdge*.35*m2.y);n=un(co)*.6+un(f)*.35;gRough=.86;gMetal=0.;}
         c=mix(c,DUST*.85,clamp(smoothstep(.75,.0,P.y+(m1.x-.5)*.5)*.62+smoothstep(.3,1.,N.y)*.22,0.,.75));
-        float wd=0.;for(int i=0;i<10;i++){vec3 q=P-uW[i].xyz;q.y*=q.y<0.?.55:1.;wd=max(wd,uW[i].w>0.?1.-smoothstep(uW[i].w*.35,uW[i].w,length(q)+(m2.x-.5)*uW[i].w*1.1):0.);}c=mix(c,vec3(.115,.004,.004)*(.6+.8*co.z),wd*.94);gRough=mix(gRough,.24,wd);
+        float wd=0.,hd=9.;for(int i=0;i<10;i++){vec3 q=P-uW[i].xyz;if(uW[i].w>0.)hd=min(hd,length(q));q.y*=q.y<0.?.55:1.;wd=max(wd,uW[i].w>0.?1.-smoothstep(uW[i].w*.35,uW[i].w,length(q)+(m2.x-.5)*uW[i].w*1.1):0.);}c=mix(c,vec3(.115,.004,.004)*(.6+.8*co.z),wd*.94);gRough=mix(gRough,.24,wd);
+        if(hd<.07&&P.y<1.52&&k!=5){float h=hd+(f.z-.5)*.016+(m2.y-.5)*.012,rg=smoothstep(.054,.033,h)*(1.-smoothstep(.028,.019,h)),ho=1.-smoothstep(.016,.025,h);c=mix(c,vColor*(.55+1.5*co.z)+vec3(.05,.01,.008),rg*.72);c=mix(c,vec3(.010,.0025,.0022),ho);gRough=mix(gRough,.9,rg);n+=(co.xy-.5)*rg*3.;}
         gn2=n*uLayers;diffuseColor.rgb=mix(vec3(.42),c,uLayers);}`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=gRough;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=gMetal;')
       .replace('#include <normal_fragment_maps>', 'normal=bumpN(-vViewPosition,normal,gU,gn2);');

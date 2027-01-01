@@ -20,4 +20,4 @@ Pro Roblox-Server können drei Leute aus dem Browser mitspielen. Verbindungen ni
 
 ## Grenzen
 
-Im Gratis-Tarif reicht es für ungefähr fünf Stunden gemeinsames Spielen pro Tag. Danach geht es am nächsten Tag weiter. Browser-Spieler sehen die anderen etwa eine Viertelsekunde verzögert. Panzer, Jets, Funk, Sprengfässer und Geschütze gibt es im Roblox-Raum nicht.
+Im Gratis-Tarif reicht es für ungefähr fünf Stunden gemeinsames Spielen pro Tag. Danach geht es am nächsten Tag weiter. Browser-Spieler sehen die anderen etwa eine Viertelsekunde verzögert. Den Panzer und den Funk gibt es im Roblox-Raum nicht.
