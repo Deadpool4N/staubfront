@@ -72,4 +72,4 @@ python3 -m http.server -d docs   # danach http://localhost:8000 öffnen
 | `docs/vendor/` | [three.js](https://threejs.org) und [PeerJS](https://peerjs.com), beide MIT-Lizenz |
 | `docs/fonts/` | Barlow Semi Condensed und Saira Stencil One, beide SIL Open Font License |
 
-Das Spiel zeigt Gewalt und viel Blut, wir empfehlen es ab 16. Eine offizielle Altersprüfung gibt es nicht. Blut lässt sich in der Pause ausschalten. Stadt und Armeen sind erfunden.
+Das Spiel zeigt Gewalt und viel Blut und ist deshalb ab 18. Vor dem Start fragt es, ob du alt genug bist. Eine offizielle Altersprüfung gibt es nicht. Blut lässt sich in der Pause ausschalten. Stadt und Armeen sind erfunden.

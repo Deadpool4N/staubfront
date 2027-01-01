@@ -29,8 +29,34 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;touch-action:manip
 <div id="load"><h1>Staubfront</h1><p id="ldt" role="status">Lade die 3D-Bibliothek</p><i><b id="ldb"></b></i></div>
 
 <style>
-.ov{position:fixed;inset:0;z-index:5;overflow:auto;display:grid;align-content:center;padding:clamp(18px,4.5vw,64px);background:linear-gradient(90deg,rgba(20,13,8,.86) 0,rgba(20,13,8,.66) 34%,rgba(20,13,8,0) 68%)}
-.col{width:min(440px,100%);display:grid;gap:18px}
+#alter{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;box-sizing:border-box;overflow:auto;padding:clamp(20px,5vw,64px);color:var(--sand);background:radial-gradient(120% 90% at 72% 30%,#a8401c 0,#6a2812 32%,#2a140c 70%,#150d09 100%)}#alter[open]{display:grid}
+#alter>div{align-self:end;display:grid;gap:18px;justify-items:start}#alter h1{font-size:clamp(84px,20vw,270px);margin:0 0 0 -.03em}#alter p{margin:0;font-size:clamp(18px,2.1vw,23px);max-width:44ch}#alter small{font-size:15px;color:var(--dim);max-width:60ch}#alter .row{margin:6px 0}#alter [hidden]{display:none}
+@media(max-height:480px){#alter{padding:16px 22px}#alter>div{gap:9px}#alter h1{font-size:96px}#alter .row{margin:2px 0}}
+</style>
+<dialog id="alter" aria-labelledby="alterh" aria-describedby="altert"><div>
+  <h1 id="alterh">Ab 18</h1>
+  <p id="altert">Staubfront zeigt Krieg, Gewalt und viel Blut. Bist du 18 oder älter?</p>
+  <div class="row"><button class="big" id="alterja" type="button">Ja, ich bin 18 oder älter</button><button class="sec" id="alternein" type="button">Nein</button></div>
+  <p id="alterweg" role="status" hidden>Dann ist das Spiel noch nichts für dich.</p>
+  <button class="sec" id="alterzur" type="button" hidden>Ich habe mich verklickt</button>
+  <small>Diese Angabe kommt von uns selbst. Das Spiel hat keine offizielle FSK- oder USK-Prüfung.</small>
+</div></dialog>
+<script>
+// Altersabfrage vor dem Spiel. Der Dialog sperrt alles dahinter, auch die Tastatur. Gefragt wird bei jedem neuen Besuch.
+(() => {
+  const $ = i => document.getElementById(i), d = $('alter'), K = 'staubfront.ab18';
+  let ja = false; try { ja = sessionStorage.getItem(K) === '1'; } catch (e) { }
+  if (ja || window.__test && !window.__alter) return;
+  const nein = n => { $('altert').hidden = $('alterja').parentNode.hidden = n; $('alterweg').hidden = $('alterzur').hidden = !n; (n ? $('alterzur') : $('alterja')).focus(); };
+  d.addEventListener('cancel', e => e.preventDefault()); d.addEventListener('close', () => { if (!ja) d.showModal(); });
+  $('alterja').onclick = () => { ja = true; try { sessionStorage.setItem(K, '1'); } catch (e) { } d.close(); };
+  $('alternein').onclick = () => nein(true); $('alterzur').onclick = () => nein(false); d.showModal();
+})();
+</script>
+
+<style>
+.ov{position:fixed;inset:0;z-index:5;overflow:auto;display:grid;padding:clamp(18px,4.5vw,64px);background:linear-gradient(90deg,rgba(20,13,8,.86) 0,rgba(20,13,8,.66) 34%,rgba(20,13,8,0) 68%)}
+.col{width:min(440px,100%);display:grid;gap:18px;margin-block:auto}
 .ov h1{font-size:clamp(58px,9vw,124px);margin-left:-.03em}.ov h2{font-size:clamp(42px,6vw,76px)}
 .ov p{margin:0;font-size:19px;max-width:40ch}.fld{display:grid;gap:6px}.fld>span{color:var(--dim);font-size:15px}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1px solid var(--line);background:rgba(20,13,8,.5)}
@@ -55,7 +81,7 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--fire);backg
   <div class="fld"><span id="l2">Grafik</span><div class="seg" id="qual" role="group" aria-labelledby="l2"><button type="button">Niedrig</button><button type="button">Mittel</button><button type="button">Hoch</button></div></div>
   <div class="row"><button class="big" id="go" type="button">Einsatz starten</button><button class="sec" id="coopb" type="button">Koop</button><button class="sec" id="shop1" type="button">Shop</button></div>
   <p id="best"></p>
-  <p class="ab16">Empfohlen ab 16. Blut kannst du in der Pause verringern oder ausschalten.</p>
+  <p class="ab16">Ab 18. Blut kannst du in der Pause verringern oder ausschalten.</p>
   <p id="hinweis" class="nurhandy"></p>
   <ul class="keys desk"><li><kbd>WASD</kbd>Laufen, Fahren</li><li><kbd>Maus links</kbd>Schießen</li><li><kbd>Maus rechts</kbd>Zielen, MG</li><li><kbd>Umschalt</kbd>Rennen</li><li><kbd>E</kbd>Panzer, Aufhelfen</li><li><kbd>Q</kbd>Funk</li><li><kbd>B</kbd>Shop</li><li><kbd>R</kbd>Nachladen</li><li><kbd>G</kbd>Granate</li><li><kbd>X</kbd>Granatwerfer</li><li><kbd>C</kbd>Ducken</li><li><kbd>Leertaste</kbd>Springen</li><li><kbd>F</kbd>Messer</li><li><kbd>V</kbd>Aufnehmen</li><li><kbd>3</kbd>Trillerpfeife</li><li><kbd>H</kbd>Heilen lassen</li><li><kbd>1 bis 8</kbd>Waffen</li><li><kbd>T</kbd>Bauen</li><li><kbd>N</kbd>Nächste Welle</li></ul>
 </div></section>
