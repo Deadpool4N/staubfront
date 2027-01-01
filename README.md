@@ -1,6 +1,6 @@
 # Staubfront
 
-3D-Shooter, der direkt im Browser läuft. Du hältst eine zerstörte Wüstenstadt gegen acht Wellen Soldaten, allein mit deinem Trupp oder im Koop mit bis zu vier Leuten.
+3D-Shooter, der direkt im Browser läuft. Du hältst eine zerstörte Wüstenstadt gegen acht Wellen Soldaten oder ohne Ende, allein mit deinem Trupp oder im Koop mit bis zu vier Leuten.
 
 **[Jetzt spielen](https://deadpool4n.github.io/staubfront/)**
 
@@ -17,6 +17,8 @@
 - Trillerpfeife mit fünf Kommandos und vier weiteren zum Freischalten
 - Eigene Ausrüstung für jeden Soldaten, vom Helm bis zum Maschinengewehr
 - Soldaten, die Gegner melden, dich verbinden und dir hochhelfen
+- Endlos-Modus: Wellen ohne Ende, jede härter als die davor, mit eigenem Rekord
+- Hinlegen für ruhigeres Zielen und weniger Treffer
 - Ein Panzer zum Einsteigen
 - Jets, die angreifen, und ein eigener Luftschlag per Funk
 - Koop mit Raum-Code und Wiederbeleben, ganz ohne Computer-Soldaten an eurer Seite
@@ -38,6 +40,7 @@ Punkte, Rang und Käufe speichert der Browser auf deinem Gerät.
 | N | Nächste Welle sofort starten |
 | R, G, X | Nachladen, Granate, Granatwerfer |
 | Umschalt, C, Leertaste | Rennen, Ducken, Springen |
+| Y oder L | Hinlegen und aufstehen |
 | E | Panzer, halten zum Verbinden und Aufhelfen |
 | Q | Funk |
 | B | Shop |

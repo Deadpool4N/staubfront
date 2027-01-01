@@ -56,7 +56,7 @@ async function ecoSync() {
 function ecoTick(dt) { if ((dbT -= dt) <= 0) { dbT = 25; ecoPush(); } }
 function earn(p) { p = Math.round(p); const r = rankOf(eco.xp); eco.pts += p; eco.xp += p; game.earned = (game.earned || 0) + p; const n = rankOf(eco.xp); if (n > r) { const g = 300 * n; eco.pts += g; banner('Befördert: ' + RANKS[n][0], `Dazu gibt es ${de(g)} Punkte.`); snd.cash(); rec.mark('rang', { name: RANKS[n][0] }); } ecoSave(); }
 function spend(p) { if (eco.pts < p) return false; eco.pts -= p; ecoSave(true); hud(); return true; }
-function menuInfo() { const r = rankOf(eco.xp); $('best').textContent = `${RANKS[r][0]}, ${de(eco.pts)} Punkte`; }
+function menuInfo() { const r = rankOf(eco.xp); const w = store.get('bestw', 0); $('best').textContent = `${RANKS[r][0]}, ${de(eco.pts)} Punkte` + (w ? `, Endlos-Rekord Welle ${w}` : ''); }
 const VIEWZ = { ar: -1.28, pi: -.72, mp: -1.0, sg: -1.36, dm: -1.62, mg: -1.5, rl: -1.55 };
 const shop = {
   open: false, t: 0, tab: 0, sel: 0, man: -1,
