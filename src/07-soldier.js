@@ -75,7 +75,7 @@ class Body {
   stain(p, r, b) { _k.copy(p).applyMatrix4(_m1.copy(this.bones[b].matrixWorld).invert()).applyMatrix4(bindM[b]); this.uW.value[this.wi].set(_k.x, _k.y, _k.z, r); this.wi = (this.wi + 1) % 10; }
   // Der Stoff saugt sich nach dem Treffer langsam voll
   seep(dt) { for (const w of this.uW.value) if (w.w > 0 && w.w < .27) w.w += dt * .011 * (GORE > 1 ? 1.6 : 1); }
-  helmOff(d) { if (this.uH.value || !HELME) return; this.uH.value = 1; HELME.add(this.J.HT, v3(d.x * rnr(1.6, 3.4) + rnr(-.8, .8), rnr(2.2, 3.8), d.z * rnr(1.6, 3.4) + rnr(-.8, .8)), 1, 9); }
+  helmOff(d) { if (this.uH.value || !HELME) return; this.uH.value = 1; HELME.add(this.J.HT, v3(d.x * rnr(3.2, 5.6) + rnr(-1, 1), rnr(3.1, 4.9), d.z * rnr(3.2, 5.6) + rnr(-1, 1)), 1, 15); const p = this.J.HT, q = v3(p.x, p.y + .06, p.z); for (let i = 0; i < 8 * Q.part; i++) part(2, q, rdir(_k.copy(d).setY(.5), .8).multiplyScalar(rnr(2, 7)), rnr(.10, .32), .005, .003, [8, 4.4, 1.7], 1, { g: 12, dr: 1.2, len: .03, bounce: 1 }); part(0, q, v3(d.x, .8, d.z).multiplyScalar(.9), .6, .05, .30, [.44, .38, .31], .5, { dr: 3 }); light(q, [1, .7, .35], 1.1, .06); snd.helm(q); }
   pose(dt) {
     // Liegen: aufrecht gerechnet mit Blick nach oben, dann als Ganzes nach vorn auf den Boden gelegt
     const lg = this.lieg || 0; let lw = 0; if (lg > .01) { const a = Math.sin(this.yaw), b = Math.cos(this.yaw), x = this.pos.x, z = this.pos.z; lw = (1.42 - clamp(Math.atan2(groundY(x + a * .4, z + b * .4) - groundY(x - a * 1.2, z - b * 1.2), 1.6), -.5, .5)) * lg; this.ap += lw; }
