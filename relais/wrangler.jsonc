@@ -1,0 +1,9 @@
+{
+  "name": "staubfront-vermittler",
+  "main": "src/index.js",
+  "compatibility_date": "2026-09-01",
+  "durable_objects": { "bindings": [{ "name": "RAUM", "class_name": "Raum" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Raum"] }],
+  // Nur von diesen Webseiten aus darf man mitspielen
+  "vars": { "ERLAUBT": "https://deadpool4n.github.io" }
+}

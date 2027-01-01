@@ -1,0 +1,9 @@
+{
+  "name": "staubfront-vermittler",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Verbindet Staubfront auf Roblox mit Staubfront im Browser",
+  "scripts": { "deploy": "wrangler deploy", "dev": "wrangler dev" },
+  "devDependencies": { "wrangler": "^4.0.0" },
+  "cloudflare": { "bindings": { "SCHLUESSEL": { "description": "Denk dir einen langen Schlüssel aus, mindestens 20 Zeichen. Denselben trägst du in Roblox Studio ein. Zeig ihn niemandem." } } }
+}

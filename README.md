@@ -50,6 +50,10 @@ Einer öffnet einen Raum und schickt den Link weiter. Die Browser verbinden sich
 
 Der Gastgeber berechnet Gegner, Trupp und Wellen. Verlässt er das Spiel, endet die Runde für alle.
 
+## Zusammen mit Roblox
+
+Staubfront gibt es auch als zensierte Fassung für Roblox. Leute aus dem Browser können dort als Gäste mitspielen, sobald der kleine Vermittler in [`relais/`](relais/) eingerichtet ist. Die Anleitung steht dort.
+
 ## Selbst bauen
 
 Alles im Spiel entsteht aus Code: Häuser, Soldaten, Waffen, Texturen und Klänge. Es gibt keine Modelle oder Fotos zum Herunterladen.
@@ -64,6 +68,7 @@ python3 -m http.server -d docs   # danach http://localhost:8000 öffnen
 | `src/` | Quelltexte, nach Themen nummeriert |
 | `docs/` | Die fertige Webseite für GitHub Pages |
 | `docs/spiel/` | Das gebaute Spiel, nicht von Hand ändern |
+| `relais/` | Vermittler zwischen Roblox und Browser (Cloudflare Worker) |
 | `docs/vendor/` | [three.js](https://threejs.org) und [PeerJS](https://peerjs.com), beide MIT-Lizenz |
 | `docs/fonts/` | Barlow Semi Condensed und Saira Stencil One, beide SIL Open Font License |
 
