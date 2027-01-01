@@ -52,7 +52,7 @@ Im Koop gibt es keinen Trupp und keine Verstärkung, ihr seid auf euch gestellt.
 
 ## Zusammen mit Roblox
 
-Staubfront gibt es auch als zensierte Fassung für Roblox. Leute aus dem Browser können dort als Gäste mitspielen, sobald der kleine Vermittler in [`relais/`](relais/) eingerichtet ist. Die Anleitung steht dort.
+Staubfront gibt es auch als zensierte Fassung für Roblox. Leute aus dem Browser können dort als Gäste mitspielen: im Koop-Menü auf „Mit Roblox-Spielern spielen“. Das läuft über den kleinen Vermittler in [`relais/`](relais/).
 
 ## Selbst bauen
 

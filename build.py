@@ -10,7 +10,7 @@ def seite():
     s = s.replace('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js', '../vendor/three.module.min.js')
     s = re.sub(r'<link rel="preconnect"[^>]*>\n<link rel="stylesheet" href="https://fonts[^>]*>', '<link rel="stylesheet" href="../fonts/fonts.css">', s)
     s = re.sub(r'<meta name="claude:search"[^>]*>', '<meta name="description" content="Staubfront: 3D-Shooter direkt im Browser. Allein mit deinem Trupp oder im Koop mit bis zu vier Leuten.">\n<link rel="icon" href="../icon.svg" type="image/svg+xml">', s)
-    return s.replace('<script type="module">', '<script>window.STAUB=Object.assign({peer:"../vendor/peerjs.min.js",relais:""},window.STAUB_TEST)</script>\n<script type="module">', 1)
+    return s.replace('<script type="module">', '<script>window.STAUB=Object.assign({peer:"../vendor/peerjs.min.js",relais:"https://staubfront-vermittler.deadpool4n.workers.dev"},window.STAUB_TEST)</script>\n<script type="module">', 1)
 
 if __name__ == '__main__':
     html = seite() + ''.join((root / f'src/{t}.js').read_text('utf-8') for t in TEILE) + '</script></body></html>\n'
